@@ -33,6 +33,7 @@ digest_mapping="$(yq '.runs.steps[] | select(.id == "install") | .env.REQUESTED_
 [[ "$digest_mapping" == "\${{ inputs.archive-sha256 }}" ]] ||
   fail "install step must receive the archive-sha256 input"
 yq '.runs.steps[] | select(.id == "install") | .run' "$action" >"$temporary/install.sh"
+yq '.runs.steps[] | select(.id == "run") | .run' "$action" >"$temporary/run.sh"
 version="$(python3 -c 'import sys, tomllib; print(tomllib.load(sys.stdin.buffer)["workspace"]["package"]["version"])' <"$root/Cargo.toml")"
 releases=https://github.com/wyrd-company/intentional-cli/releases
 
@@ -170,6 +171,33 @@ assert_digest_mismatch "1.2.3" "1.2.3" "$release_base" "$temporary" "pinned vers
 assert_digest_mismatch "$default" "$version" "$releases/download/$version" "$root" "default version"
 assert_digest_mismatch "latest" "$version" "$releases/latest/download" "$temporary" "latest"
 
+run_install_only() {
+  run_install "1.2.3" "1.2.3" "$release_base" "$temporary" "$1" || return
+  local install_dir
+  install_dir="$(cat "$temporary/github-path")"
+  env -i PATH="$install_dir:$temporary/bin" INPUT_COMMAND= \
+    GITHUB_OUTPUT="$temporary/output" bash "$temporary/run.sh"
+}
+
+output="$(run_install_only "$fixture_digest")" || fail "install-only mode rejected a matching digest"
+[[ "$output" == "Downloading intentional 1.2.3 from GitHub Releases." &&
+   "$(cat "$temporary/download.log")" == "$release_base/$asset" &&
+   ! -s "$temporary/version.log" && ! -e "$temporary/output" ]] ||
+  fail "install-only mode must download the verified archive without running a command"
+install_dir="$(cat "$temporary/github-path")"
+[[ "$install_dir" == "$temporary/runner/intentional/bin" &&
+   "$("$install_dir/intentional")" == "downloaded fixture" ]] ||
+  fail "install-only mode did not add the verified binary to PATH"
+
+if output="$(run_install_only "$wrong_digest" 2>&1)"; then
+  fail "install-only mode accepted a mismatching caller-supplied digest"
+fi
+[[ "$output" == *"Checksum verification failed for $asset."* &&
+   ! -e "$temporary/runner/intentional" && ! -s "$temporary/github-path" ]] ||
+  fail "a mismatching digest must stop install-only mode before installing the binary"
+
+# The last input is a literal shell command that the Action must reject.
+# shellcheck disable=SC2016
 for malformed in "sha256:$fixture_digest" "${fixture_digest:1}" "${fixture_digest}0" \
   "g${fixture_digest:1}" " $fixture_digest" "$fixture_digest"$'\n' '$(touch pwned)'; do
   if output="$(run_install "1.2.3" "1.2.3" "$release_base" "$temporary" "$malformed" 2>&1)"; then

@@ -36,6 +36,10 @@ fail() {
   exit 1
 }
 
+[[ "$(yq '.inputs.command.default' "$action")" == "check" &&
+   "$(yq '.inputs.command.required' "$action")" == "false" ]] ||
+  fail "command must be optional and default to check"
+
 for input in "${released_inputs[@]}"; do
   [[ "$(yq ".inputs | has(\"$input\")" "$action")" == "true" ]] ||
     fail "action.yml no longer declares released input '$input'"
@@ -64,6 +68,7 @@ chmod +x "$temporary/bin/intentional"
 # input variables; unset inputs are empty, as GitHub passes them.
 run_action() {
   : >"$temporary/stub.log"
+  : >"$temporary/output"
   env -i PATH="$temporary/bin:$PATH" \
     GITHUB_WORKSPACE="$temporary/workspace" \
     GITHUB_OUTPUT="$temporary/output" \
@@ -74,6 +79,14 @@ run_action() {
     INPUT_WORKING_DIRECTORY=. \
     "$@" bash "$temporary/run.sh"
 }
+
+run_action >/dev/null || fail "the default command was rejected"
+[[ "$(cat "$temporary/stub.log")" == "--directory . check" ]] ||
+  fail "the default command must run check"
+
+run_action INPUT_COMMAND= >/dev/null || fail "an empty command was rejected"
+[[ ! -s "$temporary/stub.log" && ! -s "$temporary/output" ]] ||
+  fail "an empty command must leave the command outputs unset and skip the CLI"
 
 run_action INPUT_COMMAND=tag INPUT_PHASE=before-publication >/dev/null ||
   fail "tag with phase was rejected"

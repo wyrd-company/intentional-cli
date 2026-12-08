@@ -3,7 +3,7 @@
 #   implements: intent-driven-polyglot-release
 # ---
 name: "intentional"
-description: "Run one intentional release or versioning command"
+description: "Install intentional and optionally run a release or versioning command"
 author: "wyrd-company"
 branding:
   icon: "git-commit"
@@ -11,7 +11,7 @@ branding:
 
 inputs:
   command:
-    description: "Command to run: init, check, status, plan, stamp, apply, or tag"
+    description: "Command to run: init, check, status, plan, stamp, apply, or tag. Set to an empty string to install only."
     required: false
     default: "check"
   channel:
@@ -194,6 +194,7 @@ runs:
         set -euo pipefail
 
         case "$INPUT_COMMAND" in
+          "") exit 0 ;;
           init|check|status|plan|stamp|apply|tag) ;;
           *)
             echo "::error::command must be init, check, status, plan, stamp, apply, or tag."

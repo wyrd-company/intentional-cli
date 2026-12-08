@@ -197,9 +197,18 @@ Use the digest with a fixed version: the default or a pin.
 
 With `latest`, the Action fails once a newer release ships.
 
-The Action runs one Intentional command on Linux x64 and arm64 runners.
+The Action runs on Linux x64 and arm64. Omitting `command` runs `check`.
 
-It does not publish packages or orchestrate the rest of your release.
+Set `command` to `""` to install Intentional on `PATH` for later steps.
+
+The Action leaves `plan` and `changed` empty in this mode.
+
+```yaml
+- uses: wyrd-company/intentional-cli@<release-tag>
+  with:
+    command: ""
+- run: intentional --version
+```
 
 ## From source
 
