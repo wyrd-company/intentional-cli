@@ -41,6 +41,10 @@ The chain builds the native archives once and stages them with the crates, npm t
 
 The CLI release and docs-only release can each call [the docs publisher](.github/workflows/publish-docs.yml) at their own unit tag. The CLI release also [verifies the published GitHub Release attestations](.github/workflows/verify-release-assets.yml). If a step fails, use **Retry** on the release check. Use **Abandon** if the release should stop. You can still dispatch the docs workflow by hand for an existing tag or commit.
 
+After the CLI's publication targets are serving the release, [the template pin hook](.github/workflows/run-template-pin.yml) opens a pull request against the default branch of `wyrd-company/intentional-release`. It pins the version tag, that tag's commit, and the SHA-256 digests of the two Linux archives downloaded from the published GitHub Release. A failed update appears on the Intentional Release check after publication. Use **Retry** on the check to try the update again.
+
+Before the first CLI release, install a GitHub App on `wyrd-company/intentional-release` with **Contents** and **Pull requests** read and write access. In `wyrd-company/intentional-cli`, set the Actions variable `RELEASE_TEMPLATE_PIN_APP_CLIENT_ID` to its client ID and the Actions secret `RELEASE_TEMPLATE_PIN_APP_PRIVATE_KEY` to its private key. The hook uses them to mint an installation token limited to `intentional-release`. For the first release, coordinate the one-time removal of `data.intentional.bootstrap_repository` with the pin update so the template installs from the CLI repository.
+
 The [release chain plan](.github/intentional/plan.json) and the generated workflows come from the answers in `.toha.json`. To change them, update or re-answer the [Toha template][release-chain] and commit the rendered files.
 
 [release-chain]: https://github.com/wyrd-company/intentional-release#adopting-the-release-chain-template
