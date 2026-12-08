@@ -14,7 +14,7 @@ const path = require("node:path");
 const { pipeline } = require("node:stream/promises");
 const { spawnSync } = require("node:child_process");
 
-const REPOSITORY = "wyrd-company/intentional";
+const REPOSITORY = "wyrd-company/intentional-cli";
 const MAX_REDIRECTS = 5;
 const DOWNLOAD_TIMEOUT_MS = 30_000;
 const MAX_ARCHIVE_METADATA_BYTES = 8 * 1024 * 1024;

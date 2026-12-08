@@ -114,7 +114,7 @@ runs:
 
         if [[ "$REQUESTED_VERSION" == "latest" ]]; then
           echo "Downloading intentional from the latest GitHub release."
-          DOWNLOAD_URL="https://github.com/wyrd-company/intentional/releases/latest/download/$ASSET_NAME"
+          DOWNLOAD_URL="https://github.com/wyrd-company/intentional-cli/releases/latest/download/$ASSET_NAME"
         else
           if INSTALLED_VERSION="$(intentional --version 2>/dev/null)" &&
              [[ "$INSTALLED_VERSION" == "intentional $REQUESTED_VERSION" ]]; then
@@ -122,7 +122,7 @@ runs:
             exit 0
           fi
           echo "Downloading intentional $REQUESTED_VERSION from GitHub Releases."
-          DOWNLOAD_URL="https://github.com/wyrd-company/intentional/releases/download/$REQUESTED_VERSION/$ASSET_NAME"
+          DOWNLOAD_URL="https://github.com/wyrd-company/intentional-cli/releases/download/$REQUESTED_VERSION/$ASSET_NAME"
         fi
 
         INSTALL_DIR="$RUNNER_TEMP/intentional/bin"

@@ -5,9 +5,7 @@ relationships:
 
 # @wyrd-company/intentional
 
-This package installs the native `intentional` executable from the matching
-[`wyrd-company/intentional`](https://github.com/wyrd-company/intentional)
-GitHub Release.
+This package installs the native `intentional` executable from the matching [`wyrd-company/intentional-cli`](https://github.com/wyrd-company/intentional-cli/releases) GitHub Release.
 
 ```console
 npm install --global @wyrd-company/intentional

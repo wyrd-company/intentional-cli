@@ -53,11 +53,7 @@ Or run the scoped package without a global installation:
 npx --yes @wyrd-company/intentional --version
 ```
 
-The npm package downloads the matching binary from an immutable, attested
-GitHub Release and verifies its checksum before installation. It supports Linux
-x64 and arm64, macOS arm64, and Windows x64. GitHub Releases also publish those
-archives and `SHA256SUMS` for direct installation. Other platforms can build
-from source with `cargo install --path crates/cli --locked`.
+The npm package downloads the matching binary from an immutable, attested [GitHub Release](https://github.com/wyrd-company/intentional-cli/releases) and verifies its checksum before installation. It supports Linux x64 and arm64, macOS arm64, and Windows x64. GitHub Releases also publish those archives and `SHA256SUMS` for direct installation. Other platforms can build from source with `cargo install --path crates/cli --locked`.
 
 The minimum supported Rust version is 1.88. The library crate is
 `intentional-core`; the binary package is `intentional-cli` and installs the

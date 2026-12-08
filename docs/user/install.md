@@ -114,6 +114,11 @@ Each published GitHub Release is immutable and contains the native archives
 listed above plus `SHA256SUMS`. GitHub's signed release attestation is the
 independent identity authority for the tag and every archive digest.
 `SHA256SUMS` provides portable verification inside that immutable record.
+
+Find current releases in [intentional-cli releases].
+
+For releases through `0.6.1`, use the [original repository's releases].
+
 Download both from the same bare-SemVer release, verify the attestation and
 archive before extraction, and place the `intentional` executable on your
 `PATH`. The archive names are:
@@ -126,18 +131,18 @@ archive before extraction, and place the `intentional` executable on your
 Use this path when a package manager is unavailable or when an installation
 harness needs the native release artifact directly.
 
-On a fresh runner with GitHub CLI 2.96 or later:
+Use GitHub CLI 2.96 or later. Replace `<release-tag>` with the release tag.
 
 ```bash
-release=1.2.3
+release='<release-tag>'
 asset=intentional-linux-x86_64.tar.gz
-gh release verify "$release" --repo wyrd-company/intentional
+gh release verify "$release" --repo wyrd-company/intentional-cli
 gh release download "$release" \
-  --repo wyrd-company/intentional \
+  --repo wyrd-company/intentional-cli \
   --pattern "$asset" \
   --pattern SHA256SUMS
 gh release verify-asset "$release" "$asset" \
-  --repo wyrd-company/intentional
+  --repo wyrd-company/intentional-cli
 sha256sum --check --ignore-missing SHA256SUMS
 ```
 
@@ -151,10 +156,12 @@ GitHub's independently signed proof.
 
 ## GitHub Actions
 
-Use a released SemVer tag such as `0.6.0` for `<release-tag>`, without a `v` prefix.
+Use a tag from [intentional-cli releases]. Omit the `v` prefix.
+
+For a version published before the move, keep the original Action reference.
 
 ```yaml
-- uses: wyrd-company/intentional@<release-tag>
+- uses: wyrd-company/intentional-cli@<release-tag>
   with:
     command: check
 ```
@@ -162,7 +169,7 @@ Use a released SemVer tag such as `0.6.0` for `<release-tag>`, without a `v` pre
 | `intentional-version` | Binary version |
 | --- | --- |
 | Omitted | The Intentional version of the Action ref you use. |
-| A pin such as `0.5.1` | The specified release. |
+| A release tag without a `v` prefix | The specified release in `wyrd-company/intentional-cli`. |
 | `latest` | The latest GitHub Release. The Action always downloads it. |
 
 For the default or a pin, the Action runs `intentional --version` from `PATH`.
@@ -177,7 +184,7 @@ It does not publish packages or orchestrate the rest of your release.
 
 ## From source
 
-Clone the repository and build with Task or Cargo:
+Clone the [CLI repository] and build with Task or Cargo from the checkout.
 
 ```console
 task build
@@ -198,3 +205,7 @@ intentional --version
 
 The command prints the installed version and confirms that `intentional` is on
 your `PATH`.
+
+[CLI repository]: https://github.com/wyrd-company/intentional-cli
+[intentional-cli releases]: https://github.com/wyrd-company/intentional-cli/releases
+[original repository's releases]: https://github.com/wyrd-company/intentional/releases

@@ -28,7 +28,7 @@ mapping="$(yq '.runs.steps[] | select(.id == "install") | .env.REQUESTED_VERSION
   fail "install step must receive the intentional-version input"
 yq '.runs.steps[] | select(.id == "install") | .run' "$action" >"$temporary/install.sh"
 version="$(python3 -c 'import sys, tomllib; print(tomllib.load(sys.stdin.buffer)["workspace"]["package"]["version"])' <"$root/Cargo.toml")"
-releases=https://github.com/wyrd-company/intentional/releases
+releases=https://github.com/wyrd-company/intentional-cli/releases
 
 mkdir -p "$temporary/bin" "$temporary/workspace" "$temporary/${asset%.tar.gz}"
 printf '[workspace.package]\nversion = "0.0.0"\n' >"$temporary/workspace/Cargo.toml"
