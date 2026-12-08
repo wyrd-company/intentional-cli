@@ -11,7 +11,7 @@ branding:
 
 inputs:
   command:
-    description: "Command to run: init, check, status, plan, stamp, apply, or tag. Set to an empty string to install only."
+    description: "Command to run: init, check, status, plan, stamp, apply, or tag. Set to none to install only and ignore command-specific inputs."
     required: false
     default: "check"
   channel:
@@ -146,11 +146,11 @@ runs:
         if [[ -z "$EXPECTED_CHECKSUM" ]]; then
           RELEASE_BASE="${DOWNLOAD_URL%/"$ASSET_NAME"}"
           curl --fail --silent --show-error --location --max-redirs 5 \
-            --proto '=https' --tlsv1.2 \
+            --proto '=https' --tlsv1.2 --retry 5 --retry-all-errors \
             --output "$CHECKSUM_PATH" "$RELEASE_BASE/SHA256SUMS"
         fi
         curl --fail --silent --show-error --location --max-redirs 5 \
-          --proto '=https' --tlsv1.2 \
+          --proto '=https' --tlsv1.2 --retry 5 --retry-all-errors \
           --output "$ARCHIVE_PATH" "$DOWNLOAD_URL"
 
         if [[ -z "$EXPECTED_CHECKSUM" ]]; then
@@ -194,10 +194,10 @@ runs:
         set -euo pipefail
 
         case "$INPUT_COMMAND" in
-          "") exit 0 ;;
+          none) exit 0 ;;
           init|check|status|plan|stamp|apply|tag) ;;
           *)
-            echo "::error::command must be init, check, status, plan, stamp, apply, or tag."
+            echo "::error::command must be init, check, status, plan, stamp, apply, tag, or none."
             exit 1
             ;;
         esac
