@@ -107,14 +107,13 @@ for file in "$build_action" "$evidence_workflow"; do
 done
 
 ci_workflow="$root/.github/workflows/ci.yml"
-for file in "$evidence_workflow" "$ci_workflow"; do
-  while read -r pin; do
-    if [[ "$pin" != "$RUST_VERSION" ]]; then
-      echo "Pinned Rust toolchain $pin in $file does not match RUST_VERSION=$RUST_VERSION." >&2
-      exit 1
-    fi
-  done < <(grep -Eo 'dtolnay/rust-toolchain@[0-9][0-9.]*' "$file" | cut -d@ -f2)
-done
+rust_action='(.uses // "") | select(test("^dtolnay/rust-toolchain@"))'
+ci_rust="$(yq -r ".jobs.minimum-rust.steps[] | $rust_action" "$ci_workflow")"
+evidence_rust="$(yq -r ".jobs[].steps[] | $rust_action" "$evidence_workflow" | sort -u)"
+if [[ "$ci_rust" != "$build_rust" || "$evidence_rust" != "$build_rust" ]]; then
+  echo "Minimum Rust CI and Linux GNU evidence must use the release build's Rust action revision." >&2
+  exit 1
+fi
 
 if ! grep -Fxq "rust-version = \"${RUST_VERSION%.*}\"" "$root/Cargo.toml"; then
   echo "Cargo.toml rust-version must match RUST_VERSION=$RUST_VERSION." >&2

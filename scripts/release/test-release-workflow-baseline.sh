@@ -40,3 +40,6 @@ done
 
 sed -i 's/^\( *\)cross build/\1cargo build/' "$fixture/$action"
 expect_rejection 'Release build must invoke only cross build for x86_64-unknown-linux-gnu.'
+
+sed -i -E 's|dtolnay/rust-toolchain@[0-9a-f]{40}|dtolnay/rust-toolchain@stable|' "$fixture/.github/workflows/linux-gnu-evidence.yml"
+expect_rejection "Minimum Rust CI and Linux GNU evidence must use the release build's Rust action revision."
