@@ -10,7 +10,7 @@ version="${1:?version is required}"
 release="${2:?release tag is required}"
 artifact_directory="${3:?artifact directory is required}"
 output="${4:?output path is required}"
-repository="wyrd-company/intentional"
+repository="wyrd-company/intentional-cli"
 
 linux_x86_64_archive="$artifact_directory/intentional-linux-x86_64.tar.gz"
 linux_arm64_archive="$artifact_directory/intentional-linux-arm64.tar.gz"

@@ -47,8 +47,8 @@ test("releaseUrls binds the package version and exact asset", () => {
   const target = installer.selectTarget("linux", "x64");
   assert.deepEqual(installer.releaseUrls("1.2.3", target), {
     archive:
-      "https://github.com/wyrd-company/intentional/releases/download/1.2.3/intentional-linux-x86_64.tar.gz",
-    checksums: "https://github.com/wyrd-company/intentional/releases/download/1.2.3/SHA256SUMS",
+      "https://github.com/wyrd-company/intentional-cli/releases/download/1.2.3/intentional-linux-x86_64.tar.gz",
+    checksums: "https://github.com/wyrd-company/intentional-cli/releases/download/1.2.3/SHA256SUMS",
   });
   assert.throws(() => installer.releaseUrls("1.2.3-beta.1", target), /plain Semantic Versioning/);
 });

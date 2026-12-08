@@ -16,7 +16,9 @@ test("npm pack contains only the public launcher contract", () => {
   const metadata = require(path.join(packageRoot, "package.json"));
   assert.equal(metadata.name, "@wyrd-company/intentional");
   assert.equal(metadata.license, "Apache-2.0");
-  assert.equal(metadata.repository.url, "git+https://github.com/wyrd-company/intentional.git");
+  assert.equal(metadata.repository.url, "git+https://github.com/wyrd-company/intentional-cli.git");
+  assert.equal(metadata.homepage, "https://github.com/wyrd-company/intentional-cli#readme");
+  assert.equal(metadata.bugs.url, "https://github.com/wyrd-company/intentional-cli/issues");
   assert.equal(metadata.engines.node, ">=18");
   assert.deepEqual(metadata.bin, { intentional: "bin/intentional.js" });
   assert.deepEqual(metadata.publishConfig, {

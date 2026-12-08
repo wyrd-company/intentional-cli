@@ -13,7 +13,7 @@ edition = "2021"
 rust-version = "1.88"
 license = "Apache-2.0"
 readme = "README.md"
-repository = "https://github.com/wyrd-company/intentional"
+repository = "https://github.com/wyrd-company/intentional-cli"
 
 [workspace.dependencies]
 anyhow = "1.0"

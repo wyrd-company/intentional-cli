@@ -42,7 +42,7 @@ for release in "$version" "intentional@$version"; do
   render_formula "$release" "$staged"
   grep -Fxq "  version \"$version\"" "$staged"
   for target in linux-x86_64 linux-arm64 macos-arm64; do
-    grep -Fq "https://github.com/wyrd-company/intentional/releases/download/$release/intentional-$target.tar.gz" "$staged"
+    grep -Fq "https://github.com/wyrd-company/intentional-cli/releases/download/$release/intentional-$target.tar.gz" "$staged"
   done
 done
 render_formula "$version" "$staged"
@@ -53,7 +53,7 @@ echo 'PASS formula uses the release tag in all archive URLs and preserves the ve
 run_publish() {
   (
     cd "$tap"
-    GITHUB_REPOSITORY=wyrd-company/intentional RELEASE="$version" RUNNER_TEMP="$temporary" \
+    GITHUB_REPOSITORY=wyrd-company/intentional-cli RELEASE="$version" RUNNER_TEMP="$temporary" \
       FORMULA="$1" bash -euo pipefail -c "$publish"
   )
 }

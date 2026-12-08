@@ -8,10 +8,13 @@
     "cli",
     "semver"
   ],
-  "homepage": "https://github.com/wyrd-company/intentional#readme",
+  "homepage": "https://github.com/wyrd-company/intentional-cli#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/wyrd-company/intentional.git"
+    "url": "git+https://github.com/wyrd-company/intentional-cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wyrd-company/intentional-cli/issues"
   },
   "license": "Apache-2.0",
   "bin": {
