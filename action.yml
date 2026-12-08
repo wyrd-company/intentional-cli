@@ -53,6 +53,10 @@ inputs:
     description: "Use this Action's version by default, or select a released version without a v prefix or latest"
     required: false
     default: ""
+  archive-sha256:
+    description: "Expected 64-digit hexadecimal SHA-256 digest of the release archive for this runner"
+    required: false
+    default: ""
 
 outputs:
   plan:
@@ -70,6 +74,7 @@ runs:
       shell: bash
       env:
         REQUESTED_VERSION: ${{ inputs.intentional-version }}
+        REQUESTED_CHECKSUM: ${{ inputs.archive-sha256 }}
       run: |
         set -euo pipefail
 
@@ -90,6 +95,11 @@ runs:
             exit 1
             ;;
         esac
+
+        if [[ -n "$REQUESTED_CHECKSUM" && ! "$REQUESTED_CHECKSUM" =~ ^[a-fA-F0-9]{64}$ ]]; then
+          echo "::error::archive-sha256 must be a 64-digit hexadecimal SHA-256 digest."
+          exit 1
+        fi
 
         PLAIN_VERSION='[0-9]+\.[0-9]+\.[0-9]+'
         if [[ -z "$REQUESTED_VERSION" ]]; then
@@ -116,7 +126,8 @@ runs:
           echo "Downloading intentional from the latest GitHub release."
           DOWNLOAD_URL="https://github.com/wyrd-company/intentional-cli/releases/latest/download/$ASSET_NAME"
         else
-          if INSTALLED_VERSION="$(intentional --version 2>/dev/null)" &&
+          if [[ -z "$REQUESTED_CHECKSUM" ]] &&
+             INSTALLED_VERSION="$(intentional --version 2>/dev/null)" &&
              [[ "$INSTALLED_VERSION" == "intentional $REQUESTED_VERSION" ]]; then
             echo "Using intentional $REQUESTED_VERSION from PATH."
             exit 0
@@ -131,19 +142,24 @@ runs:
         CHECKSUM_PATH="$ARCHIVE_DIR/SHA256SUMS"
         trap 'rm -rf "$ARCHIVE_DIR"' EXIT
 
-        RELEASE_BASE="${DOWNLOAD_URL%/"$ASSET_NAME"}"
-        curl --fail --silent --show-error --location --max-redirs 5 \
-          --proto '=https' --tlsv1.2 \
-          --output "$CHECKSUM_PATH" "$RELEASE_BASE/SHA256SUMS"
+        EXPECTED_CHECKSUM="$REQUESTED_CHECKSUM"
+        if [[ -z "$EXPECTED_CHECKSUM" ]]; then
+          RELEASE_BASE="${DOWNLOAD_URL%/"$ASSET_NAME"}"
+          curl --fail --silent --show-error --location --max-redirs 5 \
+            --proto '=https' --tlsv1.2 \
+            --output "$CHECKSUM_PATH" "$RELEASE_BASE/SHA256SUMS"
+        fi
         curl --fail --silent --show-error --location --max-redirs 5 \
           --proto '=https' --tlsv1.2 \
           --output "$ARCHIVE_PATH" "$DOWNLOAD_URL"
 
-        EXPECTED_CHECKSUM="$(awk -v asset="$ASSET_NAME" '$2 == asset { print $1 }' "$CHECKSUM_PATH")"
-        if [[ ! "$EXPECTED_CHECKSUM" =~ ^[a-fA-F0-9]{64}$ ]] || \
-           [[ "$(awk -v asset="$ASSET_NAME" '$2 == asset { count++ } END { print count + 0 }' "$CHECKSUM_PATH")" != "1" ]]; then
-          echo "::error::SHA256SUMS must contain exactly one checksum for $ASSET_NAME."
-          exit 1
+        if [[ -z "$EXPECTED_CHECKSUM" ]]; then
+          EXPECTED_CHECKSUM="$(awk -v asset="$ASSET_NAME" '$2 == asset { print $1 }' "$CHECKSUM_PATH")"
+          if [[ ! "$EXPECTED_CHECKSUM" =~ ^[a-fA-F0-9]{64}$ ]] || \
+             [[ "$(awk -v asset="$ASSET_NAME" '$2 == asset { count++ } END { print count + 0 }' "$CHECKSUM_PATH")" != "1" ]]; then
+            echo "::error::SHA256SUMS must contain exactly one checksum for $ASSET_NAME."
+            exit 1
+          fi
         fi
         ACTUAL_CHECKSUM="$(sha256sum "$ARCHIVE_PATH" | cut -d' ' -f1)"
         if [[ "${ACTUAL_CHECKSUM,,}" != "${EXPECTED_CHECKSUM,,}" ]]; then
