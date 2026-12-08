@@ -26,6 +26,12 @@ default="$(yq '.inputs.intentional-version.default' "$action")"
 mapping="$(yq '.runs.steps[] | select(.id == "install") | .env.REQUESTED_VERSION' "$action")"
 [[ "$mapping" == "\${{ inputs.intentional-version }}" ]] ||
   fail "install step must receive the intentional-version input"
+digest_default="$(yq '.inputs.archive-sha256.default' "$action")"
+[[ "$digest_default" == "" && "$(yq '.inputs.archive-sha256.required' "$action")" == "false" ]] ||
+  fail "archive-sha256 must be optional and default to empty"
+digest_mapping="$(yq '.runs.steps[] | select(.id == "install") | .env.REQUESTED_CHECKSUM' "$action")"
+[[ "$digest_mapping" == "\${{ inputs.archive-sha256 }}" ]] ||
+  fail "install step must receive the archive-sha256 input"
 yq '.runs.steps[] | select(.id == "install") | .run' "$action" >"$temporary/install.sh"
 version="$(python3 -c 'import sys, tomllib; print(tomllib.load(sys.stdin.buffer)["workspace"]["package"]["version"])' <"$root/Cargo.toml")"
 releases=https://github.com/wyrd-company/intentional-cli/releases
@@ -78,6 +84,7 @@ run_install() {
   (
     cd "$temporary/workspace"
     env -i PATH="$temporary/bin" REQUESTED_VERSION="$requested" \
+      REQUESTED_CHECKSUM="${5:-$digest_default}" \
       GITHUB_ACTION_PATH="${4:-$root}" GITHUB_PATH="$temporary/github-path" \
       TMPDIR="$temporary" RUNNER_TEMP="$temporary/runner" \
       RELEASE_BASE="$release_base" ASSET="$asset" FIXTURE_DIR="$temporary" \
@@ -97,10 +104,13 @@ assert_reuse() {
 }
 
 assert_download() {
-  local output install_dir expected_downloads
-  output="$(run_install "$1" "$2" "$3" "${5:-$root}")" || fail "$4 did not install the fixture"
+  local output install_dir expected_downloads digest="${6:-$digest_default}"
+  output="$(run_install "$1" "$2" "$3" "${5:-$root}" "$digest")" || fail "$4 did not install the fixture"
   [[ "$output" == "Downloading intentional "* ]] || fail "$4 did not log the download"
-  expected_downloads="$(printf '%s\n' "$3/SHA256SUMS" "$3/$asset")"
+  expected_downloads="$3/$asset"
+  if [[ -z "$digest" ]]; then
+    expected_downloads="$(printf '%s\n' "$3/SHA256SUMS" "$3/$asset")"
+  fi
   [[ "$(cat "$temporary/download.log")" == "$expected_downloads" ]] ||
     fail "$4 requested unexpected download URLs"
   install_dir="$(cat "$temporary/github-path")"
@@ -128,6 +138,32 @@ assert_download "latest" "$version" "$releases/latest/download" "latest" "$tempo
 mkdir "$temporary/prerelease action"
 printf '[package]\nversion = "9.8.7"\n[workspace.package]\nversion = "1.2.3-beta.1"\n' >"$temporary/prerelease action/Cargo.toml"
 assert_reuse "$default" "1.2.3-beta.1" "$temporary/prerelease action"
+
+fixture_digest="$(cut -d' ' -f1 "$temporary/SHA256SUMS")"
+assert_download "1.2.3" "1.2.3" "$releases/download/1.2.3" "caller-supplied digest" "$temporary" "${fixture_digest^^}"
+[[ ! -s "$temporary/version.log" ]] || fail "caller-supplied digest queried the installed version"
+
+# The release's own manifest still matches this archive. The caller's
+# mismatching digest must win, even with the requested version on PATH.
+printf -v wrong_digest '%064d' 0
+release_base="$releases/download/1.2.3"
+if output="$(run_install "1.2.3" "1.2.3" "$release_base" "$temporary" "$wrong_digest" 2>&1)"; then
+  fail "download with a mismatching caller-supplied digest was accepted"
+fi
+[[ "$output" == *"Checksum verification failed for $asset."* ]] ||
+  fail "caller-supplied mismatch did not fail at checksum verification"
+[[ "$(cat "$temporary/download.log")" == "$release_base/$asset" ]] ||
+  fail "caller-supplied mismatch requested unexpected download URLs"
+[[ ! -e "$temporary/runner/intentional" && ! -s "$temporary/github-path" ]] ||
+  fail "caller-supplied mismatch installed a binary"
+
+if output="$(run_install "1.2.3" "1.2.3" "$release_base" "$temporary" "sha256:$fixture_digest" 2>&1)"; then
+  fail "malformed caller-supplied digest was accepted"
+fi
+[[ "$output" == *"archive-sha256 must be a 64-digit hexadecimal SHA-256 digest."* &&
+   ! -s "$temporary/download.log" && ! -s "$temporary/version.log" &&
+   ! -e "$temporary/runner/intentional" && ! -s "$temporary/github-path" ]] ||
+  fail "malformed caller-supplied digest did not fail before installation"
 
 printf '\ncorrupt\n' >>"$temporary/$asset"
 if output="$(run_install "$default" "" "$releases/download/$version" 2>&1)"; then

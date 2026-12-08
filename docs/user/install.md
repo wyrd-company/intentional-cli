@@ -172,11 +172,17 @@ For a version published before the move, keep the original Action reference.
 | A release tag without a `v` prefix | The specified release in `wyrd-company/intentional-cli`. |
 | `latest` | The latest GitHub Release. The Action always downloads it. |
 
-For the default or a pin, the Action runs `intentional --version` from `PATH`.
+`archive-sha256` is optional. Use 64 hexadecimal characters in either case.
 
-On an exact match, the Action reuses that binary without downloading.
+| Runner | Archive to get the selected version's SHA-256 digest from |
+| --- | --- |
+| Linux x64 | `intentional-linux-x86_64.tar.gz` |
+| Linux arm64 | `intentional-linux-arm64.tar.gz` |
 
-When it downloads a GitHub Release binary, the Action verifies its checksum.
+- With a digest, the Action always downloads the archive and checks it.
+- A mismatch stops the Action before installation or command execution.
+- Without a digest, the default or pin reuses an exact version match on `PATH`.
+- Downloads without a digest are checked against the release's `SHA256SUMS`.
 
 The Action runs one Intentional command on Linux x64 and arm64 runners.
 
