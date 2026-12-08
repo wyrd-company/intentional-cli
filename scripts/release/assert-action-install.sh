@@ -78,8 +78,9 @@ printf '%s\n' "$url" >>"$DOWNLOAD_LOG"
 case "$url" in
   "$RELEASE_BASE/SHA256SUMS"|"$RELEASE_BASE/$ASSET")
     if [[ -n "$RETRY_TEST_URL" ]]; then
-      # Keep the Action's retry options and send the request to the loopback fixture.
-      exec "$REAL_CURL" "${@:1:$#-1}" --noproxy '*' --proto '=http' --max-time 5 \
+      # Keep the Action's retry options and send the request to the loopback
+      # fixture. The outer timeout keeps an unbounded retry from hanging the test.
+      exec "$REAL_TIMEOUT" 10 "$REAL_CURL" "${@:1:$#-1}" --noproxy '*' --proto '=http' --max-time 5 \
         "$RETRY_TEST_URL/${url##*/}"
     fi
     cp "$FIXTURE_DIR/${url##*/}" "$destination"
@@ -98,6 +99,7 @@ fi
 EOF
 chmod +x "$temporary/bin/curl" "$temporary/intentional-stub"
 real_curl="$(command -v curl)"
+real_timeout="$(command -v timeout)"
 
 run_install() {
   local requested="$1" installed="$2" release_base="$3"
@@ -117,7 +119,7 @@ run_install() {
       GITHUB_ACTION_PATH="${4:-$root}" GITHUB_PATH="$temporary/github-path" \
       TMPDIR="$temporary" RUNNER_TEMP="$temporary/runner" \
       RELEASE_BASE="$release_base" ASSET="$asset" FIXTURE_DIR="$temporary" \
-      REAL_CURL="$real_curl" RETRY_TEST_URL="${RETRY_TEST_URL:-}" \
+      REAL_CURL="$real_curl" REAL_TIMEOUT="$real_timeout" RETRY_TEST_URL="${RETRY_TEST_URL:-}" \
       DOWNLOAD_LOG="$temporary/download.log" VERSION_LOG="$temporary/version.log" \
       STUB_VERSION="$installed" STUB_VERSION_BEHAVIOR="${STUB_VERSION_BEHAVIOR:-normal}" \
       bash "$temporary/install.sh"
@@ -246,6 +248,11 @@ class Handler(BaseHTTPRequestHandler):
         if scenario == "retry" and first:
             self.send_error(404)
             return
+        if scenario == "throttle":
+            self.send_response(503)
+            self.send_header("Retry-After", "180")
+            self.end_headers()
+            return
         body = (fixture / name).read_bytes()
         if scenario == "mismatch" and first:
             body += b"corrupt"
@@ -279,6 +286,21 @@ fi
    "$(cat "$temporary/http.log")" == "/mismatch/$asset" &&
    ! -e "$temporary/runner/intentional" && ! -s "$temporary/github-path" ]] ||
   fail "the mismatching archive must fail verification after exactly one download"
+
+# A server that keeps asking for a 180-second wait must not hold the step:
+# --retry-max-time gives up at once, and the install fails closed even when
+# curl reports success without writing the file.
+for digest in "" "$fixture_digest"; do
+  : >"$temporary/http.log"
+  started="$EPOCHSECONDS"
+  if RETRY_TEST_URL="$retry_url/throttle" run_install "1.2.3" "" "$release_base" "$temporary" "$digest" >/dev/null 2>&1; then
+    fail "a throttled download was installed (digest ${digest:-from SHA256SUMS})"
+  fi
+  (( EPOCHSECONDS - started < 8 )) ||
+    fail "a long Retry-After held the download (digest ${digest:-from SHA256SUMS})"
+  [[ -s "$temporary/http.log" && ! -e "$temporary/runner/intentional" && ! -s "$temporary/github-path" ]] ||
+    fail "a throttled download must reach the server and install nothing (digest ${digest:-from SHA256SUMS})"
+done
 
 # The last input is a literal shell command that the Action must reject.
 # shellcheck disable=SC2016
