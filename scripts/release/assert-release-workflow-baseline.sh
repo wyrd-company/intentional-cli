@@ -27,7 +27,7 @@ source "$baseline_env"
 build_step='.jobs.build.steps[] | select(.name == "Build")'
 build_recipe="$(yq -er "$build_step | .uses" "$workflow")"
 build_target="$(yq -er "$build_step | .with.target" "$workflow")"
-if [[ "$build_recipe" != './.github/actions/build-release' || "$build_target" != '${{ matrix.name }}' ]]; then
+if [[ "$build_recipe" != './.github/actions/build-release' || "$build_target" != "\${{ matrix.name }}" ]]; then
   echo "Release workflow must pass its matrix target to the pinned GNU build recipe." >&2
   exit 1
 fi
@@ -43,9 +43,9 @@ archive_step='.runs.steps[] | select(.id == "archive")'
 compile_step='.runs.steps[] | select(.name == "Build release binary")'
 choose_archive="$(yq -er "$archive_step | .run" "$build_action")"
 compile="$(yq -er "$compile_step | .run" "$build_action")"
-if [[ "$(yq -er "$archive_step | .env.TARGET" "$build_action")" != '${{ inputs.target }}' ||
-      "$(yq -er "$compile_step | .env.TARGET" "$build_action")" != '${{ inputs.target }}' ||
-      "$(yq -er "$compile_step | .env.CROSS" "$build_action")" != '${{ steps.archive.outputs.cross }}' ]]; then
+if [[ "$(yq -er "$archive_step | .env.TARGET" "$build_action")" != "\${{ inputs.target }}" ||
+      "$(yq -er "$compile_step | .env.TARGET" "$build_action")" != "\${{ inputs.target }}" ||
+      "$(yq -er "$compile_step | .env.CROSS" "$build_action")" != "\${{ steps.archive.outputs.cross }}" ]]; then
   echo "Release build must use the requested target and the archive step's cross output." >&2
   exit 1
 fi
