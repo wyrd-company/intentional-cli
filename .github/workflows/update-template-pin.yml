@@ -1,0 +1,103 @@
+name: Update the release-chain template pin
+
+on:
+  workflow_call:
+    secrets:
+      RELEASE_TEMPLATE_PIN_APP_PRIVATE_KEY:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: cli
+          persist-credentials: false
+          sparse-checkout: scripts/release
+      - name: Download the published Linux archives
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF_TYPE" != tag || "$GITHUB_REPOSITORY" != wyrd-company/intentional-cli ]]; then
+            echo "::error::Run this hook at a release tag of wyrd-company/intentional-cli."
+            exit 1
+          fi
+          draft=$(gh release view --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft -- "$GITHUB_REF_NAME")
+          if [[ "$draft" != false ]]; then
+            echo "::error::GitHub Release $GITHUB_REF_NAME is still a draft."
+            exit 1
+          fi
+          gh release download --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/published" \
+            --pattern intentional-linux-x86_64.tar.gz --pattern intentional-linux-arm64.tar.gz -- "$GITHUB_REF_NAME"
+
+      - name: Create the template repository's App token
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_TEMPLATE_PIN_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_TEMPLATE_PIN_APP_PRIVATE_KEY }}
+          owner: wyrd-company
+          repositories: intentional-release
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Check out the template repository's default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: wyrd-company/intentional-release
+          token: ${{ steps.app.outputs.token }}
+          path: release-template
+
+      - name: Compute the pin and open a pull request
+        shell: bash
+        working-directory: release-template
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+        run: |
+          path=templates/release-chain/template.yml
+          base=$(git branch --show-current)
+          branch="automation/intentional-pin/$GITHUB_REF_NAME"
+          python3 ../cli/scripts/release/update-template-pin.py "$path" "$GITHUB_REF_NAME" "$GITHUB_SHA" "$RUNNER_TEMP/published"
+
+          if git diff --quiet -- "$path"; then
+            echo "The template already pins Intentional $GITHUB_REF_NAME." >>"$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          # A retry can pick up a branch pushed before pull request creation failed.
+          remote_ref=$(git ls-remote --heads origin "refs/heads/$branch")
+          if [[ -z "$remote_ref" ]]; then
+            bot_id=$(gh api "users/$APP_SLUG%5Bbot%5D" --jq .id)
+            git config user.name "${APP_SLUG}[bot]"
+            git config user.email "$bot_id+${APP_SLUG}[bot]@users.noreply.github.com"
+            git add -- "$path"
+            git commit -m "chore(release): pin Intentional $GITHUB_REF_NAME"
+            git push origin "HEAD:refs/heads/$branch"
+          else
+            git fetch --no-tags origin "refs/heads/$branch"
+            if [[ $(git rev-parse "FETCH_HEAD:$path") != "$(git hash-object "$path")" ]]; then
+              echo "::error::The existing branch $branch has different template content."
+              exit 1
+            fi
+          fi
+
+          repo=wyrd-company/intentional-release
+          pr=$(gh pr list --repo "$repo" --head "$branch" --base "$base" --state open --json url --jq '.[0].url // empty')
+          if [[ -z "$pr" ]]; then
+            release_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$GITHUB_REF_NAME"
+            pr=$(gh pr create --repo "$repo" --base "$base" --head "$branch" \
+              --title "chore(release): pin Intentional $GITHUB_REF_NAME" \
+              --body "Install [Intentional $GITHUB_REF_NAME]($release_url) using Action commit $GITHUB_SHA and SHA-256 digests computed from its two published Linux archives.")
+          fi
+          printf 'Template pin pull request: %s\n' "$pr" >>"$GITHUB_STEP_SUMMARY"
+
+      - name: Report a failed pin update
+        if: failure()
+        run: echo 'The template pin update failed. Use Retry on the Intentional Release check to run the hook again.' >>"$GITHUB_STEP_SUMMARY"

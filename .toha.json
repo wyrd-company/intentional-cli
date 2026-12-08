@@ -34,7 +34,8 @@
         "hooks": [
           "docs publish-docs.yml intentional-docs follows=github-release",
           "product-page publish-docs.yml intentional follows=github-release",
-          "release-attestations verify-release-assets.yml intentional follows=github-release permissions=contents:read,attestations:read"
+          "release-attestations verify-release-assets.yml intentional follows=github-release permissions=contents:read,attestations:read",
+          "template-pin update-template-pin.yml intentional follows=github-release,crates-io,npm,homebrew,github-action-major-tag secrets=RELEASE_TEMPLATE_PIN_APP_PRIVATE_KEY"
         ],
         "level": "tracked",
         "npm_from_release": true,
@@ -261,7 +262,7 @@
           "origin": "toha"
         },
         ".github/intentional/plan.json": {
-          "blob": "a57c98754eea2ec38c48c4e1281b64ae51ee76c7",
+          "blob": "9368953c9754f276ad3f9f22f16dd6b38e0da6f4",
           "mode": "100644",
           "origin": "toha"
         },
@@ -312,6 +313,11 @@
         },
         ".github/workflows/run-release-attestations.yml": {
           "blob": "46a4f016a8cff73ab1afea918ab345d8c8061191",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/workflows/run-template-pin.yml": {
+          "blob": "14c88c0b26514ede2ad1ed8e5d885d28cd49e474",
           "mode": "100644",
           "origin": "toha"
         },
