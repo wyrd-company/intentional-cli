@@ -181,6 +181,7 @@ For a version published before the move, keep the original Action reference.
 
 - With a digest, the Action always downloads the archive and checks it.
 - A mismatch stops the Action before installation or command execution.
+- A failed download is retried up to 5 times, for at most 2 minutes.
 - Without a digest, the default or pin reuses an exact version match on `PATH`.
 - Downloads without a digest are checked against the release's `SHA256SUMS`.
 
