@@ -68,10 +68,8 @@ jobs:
     if: needs.verify.outputs.decision == 'run' && needs.verify.outputs.attempt == github.run_attempt
     permissions:
       contents: read
+      attestations: read
     uses: ./.github/workflows/update-template-pin.yml
-    # Only the secrets the hook names, each by its own name.
-    secrets:
-      RELEASE_TEMPLATE_PIN_APP_PRIVATE_KEY: ${{ secrets.RELEASE_TEMPLATE_PIN_APP_PRIVATE_KEY }}
 
   report:
     name: Report

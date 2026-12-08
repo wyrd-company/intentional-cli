@@ -52,7 +52,8 @@ def update_pin(text, version, action_commit, archives):
     pin = pin[:digest_start] + digest_block + pin[digest_end:]
     pin = replace_values(pin, 4, {"version": version, "action_sha": action_commit})
     data = data[:pin_start] + pin + data[pin_end:]
-    return text[:data_start] + data + text[data_end:]
+    bootstrap = re.search(r"^    bootstrap_repository[ \t]*:", pin, re.MULTILINE) is not None
+    return text[:data_start] + data + text[data_end:], bootstrap
 
 
 def main():
@@ -62,16 +63,17 @@ def main():
     parser.add_argument("action_commit")
     parser.add_argument("archives", type=Path)
     args = parser.parse_args()
-    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?", args.version):
-        parser.error("expected an Intentional version tag")
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:\+[0-9A-Za-z.-]+)?", args.version):
+        parser.error("expected a stable Intentional version tag")
     if not re.fullmatch(r"[0-9a-f]{40}", args.action_commit):
         parser.error("expected a full Action commit SHA")
 
     try:
         text = args.template.read_text()
-        updated = update_pin(text, args.version, args.action_commit, args.archives)
+        updated, bootstrap = update_pin(text, args.version, args.action_commit, args.archives)
         if text != updated:
             args.template.write_text(updated)
+        print("true" if bootstrap else "false")
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
 
