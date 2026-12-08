@@ -8,6 +8,11 @@ name: Publish docs
 # also be dispatched by hand for an existing tag or commit.
 on:
   workflow_call:
+    secrets:
+      WYRD_TOOLS_DOCS_PUBLISHER_APP_ID:
+        required: true
+      WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY:
+        required: true
   workflow_dispatch:
     inputs:
       ref:
