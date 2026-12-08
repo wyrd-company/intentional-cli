@@ -143,27 +143,44 @@ fixture_digest="$(cut -d' ' -f1 "$temporary/SHA256SUMS")"
 assert_download "1.2.3" "1.2.3" "$releases/download/1.2.3" "caller-supplied digest" "$temporary" "${fixture_digest^^}"
 [[ ! -s "$temporary/version.log" ]] || fail "caller-supplied digest queried the installed version"
 
-# The release's own manifest still matches this archive. The caller's
-# mismatching digest must win, even with the requested version on PATH.
-printf -v wrong_digest '%064d' 0
-release_base="$releases/download/1.2.3"
-if output="$(run_install "1.2.3" "1.2.3" "$release_base" "$temporary" "$wrong_digest" 2>&1)"; then
-  fail "download with a mismatching caller-supplied digest was accepted"
-fi
-[[ "$output" == *"Checksum verification failed for $asset."* ]] ||
-  fail "caller-supplied mismatch did not fail at checksum verification"
-[[ "$(cat "$temporary/download.log")" == "$release_base/$asset" ]] ||
-  fail "caller-supplied mismatch requested unexpected download URLs"
-[[ ! -e "$temporary/runner/intentional" && ! -s "$temporary/github-path" ]] ||
-  fail "caller-supplied mismatch installed a binary"
+assert_download "$default" "$version" "$releases/download/$version" "caller-supplied digest on the default version" "$root" "$fixture_digest"
+[[ ! -s "$temporary/version.log" ]] || fail "caller-supplied digest on the default version queried the installed version"
+assert_download "latest" "" "$releases/latest/download" "caller-supplied digest on latest" "$temporary" "$fixture_digest"
 
-if output="$(run_install "1.2.3" "1.2.3" "$release_base" "$temporary" "sha256:$fixture_digest" 2>&1)"; then
-  fail "malformed caller-supplied digest was accepted"
-fi
-[[ "$output" == *"archive-sha256 must be a 64-digit hexadecimal SHA-256 digest."* &&
-   ! -s "$temporary/download.log" && ! -s "$temporary/version.log" &&
-   ! -e "$temporary/runner/intentional" && ! -s "$temporary/github-path" ]] ||
-  fail "malformed caller-supplied digest did not fail before installation"
+# The release's own manifest still matches this archive. The caller's
+# mismatching digest must win on every route, even with the requested
+# version on PATH.
+printf -v wrong_digest '%064d' 0
+assert_digest_mismatch() {
+  local requested="$1" installed="$2" release_base="$3" action_path="$4" label="$5" output
+  if output="$(run_install "$requested" "$installed" "$release_base" "$action_path" "$wrong_digest" 2>&1)"; then
+    fail "$label: download with a mismatching caller-supplied digest was accepted"
+  fi
+  [[ "$output" == *"Checksum verification failed for $asset."* ]] ||
+    fail "$label: caller-supplied mismatch did not fail at checksum verification"
+  [[ "$(cat "$temporary/download.log")" == "$release_base/$asset" ]] ||
+    fail "$label: caller-supplied mismatch requested unexpected download URLs"
+  [[ ! -s "$temporary/version.log" ]] ||
+    fail "$label: caller-supplied mismatch queried the installed version"
+  [[ ! -e "$temporary/runner/intentional" && ! -s "$temporary/github-path" ]] ||
+    fail "$label: caller-supplied mismatch installed a binary"
+}
+release_base="$releases/download/1.2.3"
+assert_digest_mismatch "1.2.3" "1.2.3" "$release_base" "$temporary" "pinned version"
+assert_digest_mismatch "$default" "$version" "$releases/download/$version" "$root" "default version"
+assert_digest_mismatch "latest" "$version" "$releases/latest/download" "$temporary" "latest"
+
+for malformed in "sha256:$fixture_digest" "${fixture_digest:1}" "${fixture_digest}0" \
+  "g${fixture_digest:1}" " $fixture_digest" "$fixture_digest"$'\n' '$(touch pwned)'; do
+  if output="$(run_install "1.2.3" "1.2.3" "$release_base" "$temporary" "$malformed" 2>&1)"; then
+    fail "malformed caller-supplied digest was accepted: ${malformed@Q}"
+  fi
+  [[ "$output" == *"archive-sha256 must be a 64-digit hexadecimal SHA-256 digest."* &&
+     ! -s "$temporary/download.log" && ! -s "$temporary/version.log" &&
+     ! -e "$temporary/runner/intentional" && ! -s "$temporary/github-path" ]] ||
+    fail "malformed caller-supplied digest did not fail before installation: ${malformed@Q}"
+done
+[[ ! -e "$temporary/workspace/pwned" ]] || fail "a malformed caller-supplied digest ran a command"
 
 printf '\ncorrupt\n' >>"$temporary/$asset"
 if output="$(run_install "$default" "" "$releases/download/$version" 2>&1)"; then

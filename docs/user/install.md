@@ -184,6 +184,19 @@ For a version published before the move, keep the original Action reference.
 - Without a digest, the default or pin reuses an exact version match on `PATH`.
 - Downloads without a digest are checked against the release's `SHA256SUMS`.
 
+To pin the archive, pass the digest for the runner's architecture:
+
+```yaml
+- uses: wyrd-company/intentional-cli@<release-tag>
+  with:
+    command: check
+    archive-sha256: ${{ runner.arch == 'ARM64' && '<arm64>' || '<x64>' }}
+```
+
+Use the digest with a fixed version: the default or a pin.
+
+With `latest`, the Action fails once a newer release ships.
+
 The Action runs one Intentional command on Linux x64 and arm64 runners.
 
 It does not publish packages or orchestrate the rest of your release.
