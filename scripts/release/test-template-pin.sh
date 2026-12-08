@@ -124,9 +124,10 @@ git -C "$editor" commit -qm 'Add the bootstrap template'
 git -C "$editor" push -q origin main
 
 prepare_run() (
-  # Actions checks out the current default branch into a fresh directory per run.
+  # Actions checks out only the current default branch into a fresh directory
+  # per run, so the pin branch is not a local ref the push can lease against.
   local checkout="$1"
-  git clone -q "$remote" "$checkout"
+  git clone -q --single-branch "$remote" "$checkout"
   cd "$checkout"
   python3 "$updater" "$pin_path" "$version" "$commit" "$temporary" >"$temporary/bootstrap"
   git add -- "$pin_path"
@@ -172,7 +173,7 @@ retry="$temporary/retry"
 prepare_run "$retry"
 open_pr "$retry"
 assert_branch
-git --git-dir="$remote" show "$branch:$pin_path" | grep -Fxq '# Keep this change from the default branch.'
+grep -Fxq '# Keep this change from the default branch.' < <(git --git-dir="$remote" show "$branch:$pin_path")
 grep -Fxq -- --draft "$temporary/create-arguments"
 grep -Fq 'Before merging this draft, remove' "$temporary/create-arguments"
 grep -Fq 'data.intentional.bootstrap_repository' "$temporary/create-arguments"
