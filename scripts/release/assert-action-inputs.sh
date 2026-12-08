@@ -84,9 +84,16 @@ run_action >/dev/null || fail "the default command was rejected"
 [[ "$(cat "$temporary/stub.log")" == "--directory . check" ]] ||
   fail "the default command must run check"
 
-run_action INPUT_COMMAND= >/dev/null || fail "an empty command was rejected"
+run_action INPUT_COMMAND=none >/dev/null || fail "install-only command was rejected"
 [[ ! -s "$temporary/stub.log" && ! -s "$temporary/output" ]] ||
-  fail "an empty command must leave the command outputs unset and skip the CLI"
+  fail "install-only must leave the command outputs unset and skip the CLI"
+
+if output="$(run_action INPUT_COMMAND= 2>&1)"; then
+  fail "an empty command must be rejected"
+fi
+[[ "$output" == *"command must be init, check, status, plan, stamp, apply, tag, or none."* &&
+   ! -s "$temporary/stub.log" && ! -s "$temporary/output" ]] ||
+  fail "an empty command must fail validation before running the CLI or setting outputs"
 
 run_action INPUT_COMMAND=tag INPUT_PHASE=before-publication >/dev/null ||
   fail "tag with phase was rejected"

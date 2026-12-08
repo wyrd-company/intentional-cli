@@ -199,14 +199,24 @@ With `latest`, the Action fails once a newer release ships.
 
 The Action runs on Linux x64 and arm64. Omitting `command` runs `check`.
 
-Set `command` to `""` to install Intentional on `PATH` for later steps.
+The Action does not publish packages or orchestrate the rest of your release.
 
-The Action leaves `plan` and `changed` empty in this mode.
+### Install without running a command
+
+Set `command` to `none` to install Intentional on `PATH` for later steps.
+
+An explicit empty `command` is an error.
+
+Install-only mode leaves `plan` and `changed` empty.
+
+It reads `intentional-version` and `archive-sha256` during installation.
+
+It ignores command options and `working-directory`.
 
 ```yaml
 - uses: wyrd-company/intentional-cli@<release-tag>
   with:
-    command: ""
+    command: none
 - run: intentional --version
 ```
 

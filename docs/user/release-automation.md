@@ -35,16 +35,23 @@ never invoke the create path.
 
 ## GitHub Action
 
-The GitHub Action reuses or downloads a Linux binary and runs one command.
+The GitHub Action reuses or downloads a Linux binary and can run one command.
 
 By default, it uses the Intentional version of the Action ref you use.
 
 See [GitHub Actions][action-install] for the `intentional-version` input.
 
-Pin the Action to a plain SemVer tag. It exposes canonical `plan` JSON and a
-changed-release-unit boolean. It accepts `status`, `plan`, `stamp`, `apply`, and
-`tag`; `channel` applies to release commands, `prerelease` applies to `stamp`,
-`phase` applies to `tag` and passes `--phase`, and `dry-run` applies to
-mutating commands.
+Pin the Action to a plain SemVer tag. Omitting `command` runs `check`.
+
+[Install-only mode][action-install-only] leaves both command outputs empty.
+
+| Command | Release inputs and outputs |
+| --- | --- |
+| `status` | Shows the workspace's release state. |
+| `plan` | Accepts `channel` and sets `plan` to canonical JSON and `changed` to whether any release unit changed. |
+| `stamp` | Accepts `prerelease` and `dry-run`. |
+| `apply` | Accepts `channel` and `dry-run`. |
+| `tag` | Accepts `channel`, `dry-run`, and `phase`, which passes `--phase`. |
 
 [action-install]: https://wyrd.foo/docs/intentional/install#github-actions
+[action-install-only]: https://wyrd.foo/docs/intentional/install#install-without-running-a-command

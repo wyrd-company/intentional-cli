@@ -9,7 +9,15 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 action="$root/action.yml"
 temporary="$(mktemp -d)"
-trap 'rm -rf "$temporary"' EXIT
+server_pid=
+cleanup() {
+  if [[ -n "$server_pid" ]]; then
+    kill "$server_pid" 2>/dev/null || true
+    wait "$server_pid" || true
+  fi
+  rm -rf "$temporary"
+}
+trap cleanup EXIT
 
 fail() {
   echo "action install check failed: $*" >&2
@@ -23,6 +31,11 @@ case "$(uname -m)" in
 esac
 
 default="$(yq '.inputs.intentional-version.default' "$action")"
+install_step='.runs.steps[] | select(.id == "install")'
+[[ "$(yq "$install_step | has(\"if\")" "$action")" == "false" ]] ||
+  fail "install step must run for every command"
+[[ "$(yq "$install_step | .env | keys | sort | join(\",\")" "$action")" == "REQUESTED_CHECKSUM,REQUESTED_VERSION" ]] ||
+  fail "install step must receive only version and checksum inputs"
 mapping="$(yq '.runs.steps[] | select(.id == "install") | .env.REQUESTED_VERSION' "$action")"
 [[ "$mapping" == "\${{ inputs.intentional-version }}" ]] ||
   fail "install step must receive the intentional-version input"
@@ -55,6 +68,11 @@ url="${@: -1}"
 printf '%s\n' "$url" >>"$DOWNLOAD_LOG"
 case "$url" in
   "$RELEASE_BASE/SHA256SUMS"|"$RELEASE_BASE/$ASSET")
+    if [[ -n "$RETRY_TEST_URL" ]]; then
+      # Keep the Action's retry options and send the request to the loopback fixture.
+      exec "$REAL_CURL" "${@:1:$#-1}" --noproxy '*' --proto '=http' --max-time 5 \
+        "$RETRY_TEST_URL/${url##*/}"
+    fi
     cp "$FIXTURE_DIR/${url##*/}" "$destination"
     ;;
   *) echo "Unexpected download: $url" >&2; exit 1 ;;
@@ -70,6 +88,7 @@ fi
 [[ "$STUB_VERSION_BEHAVIOR" != fail ]]
 EOF
 chmod +x "$temporary/bin/curl" "$temporary/intentional-stub"
+real_curl="$(command -v curl)"
 
 run_install() {
   local requested="$1" installed="$2" release_base="$3"
@@ -89,6 +108,7 @@ run_install() {
       GITHUB_ACTION_PATH="${4:-$root}" GITHUB_PATH="$temporary/github-path" \
       TMPDIR="$temporary" RUNNER_TEMP="$temporary/runner" \
       RELEASE_BASE="$release_base" ASSET="$asset" FIXTURE_DIR="$temporary" \
+      REAL_CURL="$real_curl" RETRY_TEST_URL="${RETRY_TEST_URL:-}" \
       DOWNLOAD_LOG="$temporary/download.log" VERSION_LOG="$temporary/version.log" \
       STUB_VERSION="$installed" STUB_VERSION_BEHAVIOR="${STUB_VERSION_BEHAVIOR:-normal}" \
       bash "$temporary/install.sh"
@@ -175,7 +195,7 @@ run_install_only() {
   run_install "1.2.3" "1.2.3" "$release_base" "$temporary" "$1" || return
   local install_dir
   install_dir="$(cat "$temporary/github-path")"
-  env -i PATH="$install_dir:$temporary/bin" INPUT_COMMAND= \
+  env -i PATH="$install_dir:$temporary/bin" INPUT_COMMAND=none \
     GITHUB_OUTPUT="$temporary/output" bash "$temporary/run.sh"
 }
 
@@ -195,6 +215,61 @@ fi
 [[ "$output" == *"Checksum verification failed for $asset."* &&
    ! -e "$temporary/runner/intentional" && ! -s "$temporary/github-path" ]] ||
   fail "a mismatching digest must stop install-only mode before installing the binary"
+
+# A 404 on the first request tests --retry-all-errors for each download.
+# In the mismatch case, a second request would return the correct archive.
+python3 - "$temporary" <<'PY' &
+from collections import Counter
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+import sys
+
+fixture = Path(sys.argv[1])
+requests = Counter()
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        scenario, name = self.path.lstrip("/").split("/")
+        requests[self.path] += 1
+        with (fixture / "http.log").open("a") as log:
+            log.write(self.path + "\n")
+        first = requests[self.path] == 1
+        if scenario == "retry" and first:
+            self.send_error(404)
+            return
+        body = (fixture / name).read_bytes()
+        if scenario == "mismatch" and first:
+            body += b"corrupt"
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, format, *args):
+        pass
+
+with HTTPServer(("127.0.0.1", 0), Handler) as server:
+    (fixture / "http-port").write_text(str(server.server_port))
+    server.serve_forever()
+PY
+server_pid=$!
+for ((attempt = 0; attempt < 100; attempt++)); do
+  [[ -s "$temporary/http-port" ]] && break
+  sleep 0.05
+done
+[[ -s "$temporary/http-port" ]] || fail "retry fixture server did not start"
+retry_url="http://127.0.0.1:$(cat "$temporary/http-port")"
+RETRY_TEST_URL="$retry_url/retry" assert_download "1.2.3" "" "$release_base" "transient HTTP failure" "$temporary"
+[[ "$(cat "$temporary/http.log")" == "$(printf '%s\n' /retry/SHA256SUMS /retry/SHA256SUMS "/retry/$asset" "/retry/$asset")" ]] ||
+  fail "curl must retry both the manifest and the archive after a transient HTTP failure"
+
+: >"$temporary/http.log"
+if output="$(RETRY_TEST_URL="$retry_url/mismatch" run_install_only "$fixture_digest" 2>&1)"; then
+  fail "a checksum mismatch was retried into a successful install"
+fi
+[[ "$output" == *"Checksum verification failed for $asset."* &&
+   "$(cat "$temporary/http.log")" == "/mismatch/$asset" &&
+   ! -e "$temporary/runner/intentional" && ! -s "$temporary/github-path" ]] ||
+  fail "the mismatching archive must fail verification after exactly one download"
 
 # The last input is a literal shell command that the Action must reject.
 # shellcheck disable=SC2016
