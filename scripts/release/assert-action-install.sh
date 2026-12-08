@@ -36,6 +36,15 @@ install_step='.runs.steps[] | select(.id == "install")'
   fail "install step must run for every command"
 [[ "$(yq "$install_step | .env | keys | sort | join(\",\")" "$action")" == "REQUESTED_CHECKSUM,REQUESTED_VERSION" ]] ||
   fail "install step must receive only version and checksum inputs"
+# Inputs reach a step's script only through env, so no script can branch on
+# an input, such as skipping the install when command is none.
+[[ "$(yq '[.runs.steps[] | select(has("run")) | .run | select(test("\\$\\{\\{"))] | length' "$action")" == "0" ]] ||
+  fail "no step script may contain a GitHub expression; pass inputs through env"
+# Retries must stay bounded: a slow connect or a long Retry-After cannot hold
+# the step for long.
+curls="$(yq "$install_step | .run" "$action" | grep -c 'curl --fail')"
+[[ "$curls" == "$(yq "$install_step | .run" "$action" | grep -c -- '--connect-timeout 20 --retry-max-time 120')" && "$curls" -ge 1 ]] ||
+  fail "every download must set --connect-timeout and --retry-max-time"
 mapping="$(yq '.runs.steps[] | select(.id == "install") | .env.REQUESTED_VERSION' "$action")"
 [[ "$mapping" == "\${{ inputs.intentional-version }}" ]] ||
   fail "install step must receive the intentional-version input"
