@@ -40,11 +40,22 @@ install_step='.runs.steps[] | select(.id == "install")'
 # an input, such as skipping the install when command is none.
 [[ "$(yq '[.runs.steps[] | select(has("run")) | .run | select(test("\\$\\{\\{"))] | length' "$action")" == "0" ]] ||
   fail "no step script may contain a GitHub expression; pass inputs through env"
-# Retries must stay bounded: a slow connect or a long Retry-After cannot hold
-# the step for long.
-curls="$(yq "$install_step | .run" "$action" | grep -c 'curl --fail')"
-[[ "$curls" == "$(yq "$install_step | .run" "$action" | grep -c -- '--connect-timeout 20 --retry-max-time 120')" && "$curls" -ge 1 ]] ||
-  fail "every download must set --connect-timeout and --retry-max-time"
+# Downloads must stay bounded: a slow connect, a stalled transfer or a long
+# Retry-After cannot hold the step for long. Each bound appears once with its
+# value, so no later option on the same curl can override it.
+yq "$install_step | .run" "$action" | python3 -c '
+import re, shlex, sys
+script = re.sub(r"\\\n\s*", " ", sys.stdin.read())
+downloads = [shlex.split(line) for line in script.splitlines() if line.strip().startswith("curl ")]
+bounds = {"--connect-timeout": "20", "--max-time": "300", "--retry-max-time": "120", "--retry": "5"}
+ok = len(downloads) >= 1
+for args in downloads:
+    for option, value in bounds.items():
+        at = [i for i, arg in enumerate(args) if arg == option]
+        ok = ok and len(at) == 1 and args[at[0] + 1] == value
+    ok = ok and not any(re.match(r"-[^-]*m", arg) or "=" in arg and arg.split("=")[0] in bounds for arg in args)
+sys.exit(0 if ok else 1)
+' || fail "every download must set --connect-timeout 20, --max-time 300, --retry-max-time 120 and --retry 5 exactly once"
 mapping="$(yq '.runs.steps[] | select(.id == "install") | .env.REQUESTED_VERSION' "$action")"
 [[ "$mapping" == "\${{ inputs.intentional-version }}" ]] ||
   fail "install step must receive the intentional-version input"
