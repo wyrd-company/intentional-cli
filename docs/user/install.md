@@ -229,6 +229,8 @@ It ignores command options and `working-directory`.
 Clone the [CLI repository] and build with Task or Cargo from the checkout.
 
 ```console
+git clone https://github.com/wyrd-company/intentional-cli.git
+cd intentional-cli
 task build
 cargo run --bin intentional -- --help
 ```
