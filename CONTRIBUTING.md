@@ -16,6 +16,18 @@ Every adopter-visible change needs a Change Intent under
 `.intentional/intents/`. Its bump states the highest Semantic Versioning
 (SemVer) impact across the complete change, not only the code file being edited.
 
+## Checks
+
+```console
+task build
+task fmt-check
+task lint
+task test
+task ci
+```
+
+`task docs:check` validates authored pages in `docs/user/`, including their Markdown, YAML, frontmatter, and links. The generated `docs/user/CHANGELOG.md` is release data checked by release-plan and tag validation.
+
 ## Code review
 
 Reviewers use `docs/technical-designs/semantic-versioning.yml` to evaluate the
