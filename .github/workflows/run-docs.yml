@@ -5,10 +5,9 @@
 # Intentional Release dispatches it at that unit's version tag, with the
 # inputs release, the release's version tag, and step. publish-docs.yml runs
 # from the tagged commit as a reusable workflow, with the permissions the hook
-# job grants and only the secrets it passes by name. To retry it in GitHub,
-# re-run all of a run's jobs: a re-run of its failed jobs, or of one of the
-# hook's jobs, does no work of the hook's, because the hook job runs only in
-# the attempt whose own verify job asked Intentional Release.
+# job grants and only the secrets it passes by name.
+# Use Retry on the Intentional Release check if the step fails. The hook job
+# runs only in an attempt whose own verify job asked Intentional Release.
 name: Release hook docs
 
 on:
@@ -32,7 +31,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write
     outputs:
       decision: ${{ steps.verify.outputs.answer }}
       attempt: ${{ steps.attempt.outputs.attempt }}

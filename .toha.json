@@ -151,7 +151,7 @@
           "github-action-major-tag"
         ]
       },
-      "commit": "7c2c725e8e92fde5c14c470d8488dd1a83592f3a",
+      "commit": "d6eb61b989475b911f8471f91bf6b4da350db9b1",
       "context": {},
       "generated": "2026-12-08T02:26:59.349998332-08:00[America/Los_Angeles]",
       "parts": [],
@@ -237,7 +237,7 @@
           "origin": "toha"
         },
         ".github/actions/intentional-release/service.mjs": {
-          "blob": "35dbc5873158004cbe1d546ef2f5ce46f4e74d38",
+          "blob": "97ac00d4c9a5f70e8f5d83285a95876e46a5e114",
           "mode": "100644",
           "origin": "toha"
         },
@@ -252,12 +252,12 @@
           "origin": "toha"
         },
         ".github/actions/intentional-release/verify/action.yml": {
-          "blob": "387afc6be13987da962e42e47de25bfc1e551161",
+          "blob": "e85b1be54c60c53cc7bb5007d6fab0279612ab11",
           "mode": "100644",
           "origin": "toha"
         },
         ".github/actions/intentional-release/verify/index.mjs": {
-          "blob": "32393900626b6e6599373f39af4c68a0d247e0a2",
+          "blob": "76c664f17645916ad6044e282d311c4cad478331",
           "mode": "100644",
           "origin": "toha"
         },
@@ -277,52 +277,52 @@
           "origin": "toha"
         },
         ".github/workflows/publish-github-action-major-tag.yml": {
-          "blob": "c8a446ad9179e6756ddeadc976c81df891f44739",
+          "blob": "269ae06b72910966b2dc7b62374da5a6ce2b3d2f",
           "mode": "100644",
           "origin": "toha"
         },
         ".github/workflows/publish-github-release.yml": {
-          "blob": "748455d91c0b2c3c35ec5b6b196259d813da96d4",
+          "blob": "a987960d7248a894468d110dbeb082c21b5d3230",
           "mode": "100644",
           "origin": "toha"
         },
         ".github/workflows/publish-homebrew.yml": {
-          "blob": "2eb4c49d3bbfb52cc7711a0a487a43afcda8698c",
+          "blob": "6ea9b28c2e13afed6d9ee1f58e691c82d1a27efa",
           "mode": "100644",
           "origin": "toha"
         },
         ".github/workflows/publish-npm.yml": {
-          "blob": "86796b6d1ac540b14c4b4e3ba68c9bbe5d4db750",
+          "blob": "f62c109f4a086a87b2fb87616b8df06f732a8c17",
           "mode": "100644",
           "origin": "toha"
         },
         ".github/workflows/release.yml": {
-          "blob": "aec2aaf528734e78767940b44745b0cfafed5e85",
+          "blob": "188246625b96828f163a1abc18d994919199312f",
           "mode": "100644",
           "origin": "toha"
         },
         ".github/workflows/run-docs.yml": {
-          "blob": "fb42df4abda06abff7758ba0f560a9cd22ca3211",
+          "blob": "b950e8be26cdd5aaa0a4c6f28d755cebe323d03b",
           "mode": "100644",
           "origin": "toha"
         },
         ".github/workflows/run-product-page.yml": {
-          "blob": "4ba3df68a8777970975eaefee4afeb0be77bbc22",
+          "blob": "553a9bc312d08cf3fd2a0ed0d77f1126e720c655",
           "mode": "100644",
           "origin": "toha"
         },
         ".github/workflows/run-release-attestations.yml": {
-          "blob": "eff389d6456c1cbc9a98d4d42d064409a433dd53",
+          "blob": "4b82bbeb2af6d28d348dd37de434f49dc09c59a7",
           "mode": "100644",
           "origin": "toha"
         },
         ".github/workflows/run-template-pin.yml": {
-          "blob": "0a57d13ba95a4948f96dddb2d442f88fc379dd27",
+          "blob": "0de9807947abcaaaba2d9064cbc8743d80bbc0bd",
           "mode": "100644",
           "origin": "toha"
         },
         ".github/workflows/smoke.yml": {
-          "blob": "3fe8b5b3fd2d763969c0a62922eb3b89ee3e4d4d",
+          "blob": "95ad807c2c327973bdffab97104348395b551dd8",
           "mode": "100644",
           "origin": "toha"
         },
@@ -334,7 +334,7 @@
       },
       "source": "gh:wyrd-company/intentional-release#templates/release-chain",
       "target": ".",
-      "template": "gh:wyrd-company/intentional-release@7c2c725e8e92fde5c14c470d8488dd1a83592f3a#templates/release-chain"
+      "template": "gh:wyrd-company/intentional-release@d6eb61b989475b911f8471f91bf6b4da350db9b1#templates/release-chain"
     }
   ]
 }

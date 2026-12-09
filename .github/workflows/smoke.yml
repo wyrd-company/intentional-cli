@@ -25,7 +25,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # GitHub lists draft releases only to callers with push access.
-      id-token: write
     outputs:
       answer: ${{ steps.verify.outputs.answer }}
       target: ${{ steps.select.outputs.target }}
@@ -114,7 +113,6 @@ jobs:
     if: needs.download.outputs.target == 'github-release'
     permissions:
       contents: read
-      id-token: write
     strategy:
       fail-fast: false
       matrix:
@@ -138,9 +136,6 @@ jobs:
         with:
           release: ${{ inputs.release }}
           step: ${{ inputs.step }}
-      - name: Require a claim before counting this job
-        if: steps.verify.outputs.answer != 'run'
-        run: exit 1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: steps.verify.outputs.answer == 'run'
         with:
@@ -161,7 +156,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write
     steps:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -172,9 +166,6 @@ jobs:
         with:
           release: ${{ inputs.release }}
           step: ${{ inputs.step }}
-      - name: Require a claim before counting this job
-        if: steps.verify.outputs.answer != 'run'
-        run: exit 1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: steps.verify.outputs.answer == 'run'
         with:
@@ -197,7 +188,6 @@ jobs:
     if: needs.download.outputs.target == 'npm'
     permissions:
       contents: read
-      id-token: write
     strategy:
       fail-fast: false
       matrix:
@@ -217,9 +207,6 @@ jobs:
         with:
           release: ${{ inputs.release }}
           step: ${{ inputs.step }}
-      - name: Require a claim before counting this job
-        if: steps.verify.outputs.answer != 'run'
-        run: exit 1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: steps.verify.outputs.answer == 'run'
         with:
@@ -250,7 +237,6 @@ jobs:
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
-      id-token: write
     steps:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -261,9 +247,6 @@ jobs:
         with:
           release: ${{ inputs.release }}
           step: ${{ inputs.step }}
-      - name: Require a claim before counting this job
-        if: steps.verify.outputs.answer != 'run'
-        run: exit 1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: steps.verify.outputs.answer == 'run'
         with:
@@ -283,7 +266,6 @@ jobs:
     runs-on: "ubuntu-latest"
     permissions:
       contents: read
-      id-token: write
     steps:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -295,9 +277,6 @@ jobs:
         with:
           release: ${{ inputs.release }}
           step: ${{ inputs.step }}
-      - name: Require a claim before counting this job
-        if: steps.verify.outputs.answer != 'run'
-        run: exit 1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: steps.verify.outputs.answer == 'run'
         with:

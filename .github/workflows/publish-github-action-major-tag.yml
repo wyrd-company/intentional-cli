@@ -27,7 +27,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      id-token: write
     outputs:
       stopped: ${{ steps.verify.outputs.answer == 'stop' }}
     steps:
