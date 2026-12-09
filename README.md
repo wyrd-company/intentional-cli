@@ -12,19 +12,9 @@ relationships:
 
 # intentional
 
-`intentional` is an intent-driven polyglot release and versioning CLI. Pending
-intent files determine what changes, annotated Git tags record what was
-released, and manifests are format-preserving projections of that state.
+`intentional` is an intent-driven polyglot release and versioning CLI. Pending intent files determine what changes, annotated Git tags record what was released, and manifests are format-preserving projections of that state.
 
-The tool supports npm, Cargo, Pub, PEP 621 Python projects, MSBuild projects,
-Go modules, Dev Container Features and Templates, and arbitrary JSON, TOML,
-and YAML version fields. It writes release state in the working tree and
-creates annotated tags. The surrounding harness owns commits, pushes,
-publication, registry observation, and forge operations. Intentional generates
-no CI workflow and runs none; a release process template reads the committed
-Release Model and produces the workflow. Primary and workspace
-tag templates do not prefix versions with `v`; ecosystem projection tags can
-use a required platform prefix.
+The tool supports npm, Cargo, Pub, PEP 621 Python projects, MSBuild projects, Go modules, Dev Container Features and Templates, and arbitrary JSON, TOML, and YAML version fields. It writes release state in the working tree and creates annotated tags.
 
 ## Install
 
@@ -55,28 +45,17 @@ npx --yes @wyrd-company/intentional --version
 
 The npm package downloads the matching binary from an immutable, attested [GitHub Release](https://github.com/wyrd-company/intentional-cli/releases) and verifies its checksum before installation. It supports Linux x64 and arm64, macOS arm64, and Windows x64. GitHub Releases also publish those archives and `SHA256SUMS` for direct installation. Other platforms can build from source with `cargo install --path crates/cli --locked`.
 
-The minimum supported Rust version is 1.88. The library crate is
-`intentional-core`; the binary package is `intentional-cli` and installs the
-`intentional` executable.
+The minimum supported Rust version is 1.88. The library crate is `intentional-core`; the binary package is `intentional-cli` and installs the `intentional` executable.
 
 ## Get started
 
-Run `intentional init` in a Git repository. Resolve the generated candidates,
-rerun initialization, and verify current-version authority. Then declare
-changes with intents, apply a release plan, commit, and tag.
+Run `intentional init` in a Git repository. Resolve the generated candidates, rerun initialization, and verify current-version authority. Then declare changes with intents, apply a release plan, commit, and tag.
 
-- [Initialization](https://wyrd.foo/docs/intentional/initialization): candidate
-  resolution examples, already released repositories, Go baselines, and
-  Changesets adoption.
-- [Usage](https://wyrd.foo/docs/intentional/usage): intents, graduation to
-  1.0.0, release plans, tags, build versions, and prerelease channels.
-- [Configuration](https://wyrd.foo/docs/intentional/config): release units,
-  projections, tag templates, version interpretation, the `contract-1` upgrade,
-  dependency propagation, and release groups.
-- [Installation](https://wyrd.foo/docs/intentional/install): platforms, binary
-  verification, and GitHub Actions.
-- [Overview](https://wyrd.foo/docs/intentional/overview): the release model and
-  supported ecosystems.
+- [Initialization](https://wyrd.foo/docs/intentional/initialization): candidate resolution examples, already released repositories, Go baselines, and Changesets adoption.
+- [Usage](https://wyrd.foo/docs/intentional/usage): intents, graduation to 1.0.0, release plans, tags, build versions, and prerelease channels.
+- [Configuration](https://wyrd.foo/docs/intentional/config): release units, projections, tag templates, version interpretation, the `contract-1` upgrade, dependency propagation, and release groups.
+- [Installation](https://wyrd.foo/docs/intentional/install): platforms, binary verification, and GitHub Actions.
+- [Overview](https://wyrd.foo/docs/intentional/overview): the release model and supported ecosystems.
 
 Print the complete agent workflow guide embedded in your installed version:
 
@@ -84,19 +63,4 @@ Print the complete agent workflow guide embedded in your installed version:
 intentional skill
 ```
 
-The output is a valid `SKILL.md` that can be installed in an agent's skill
-directory.
-
-## Development checks
-
-```console
-task build
-task fmt-check
-task lint
-task test
-task ci
-```
-
-`task docs:check` validates authored pages in `docs/user/`, including their
-Markdown, YAML, frontmatter, and links. The generated `docs/user/CHANGELOG.md`
-is release data checked by release-plan and tag validation.
+The output is a valid `SKILL.md` that can be installed in an agent's skill directory.
