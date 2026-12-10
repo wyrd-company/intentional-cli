@@ -1,0 +1,6 @@
+$schema: https://refinery.systems/ontology/technical-design
+relationships:
+  references: []
+  related-to:
+  realizes: sample
+objective: An empty relationship names no document.

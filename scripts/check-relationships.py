@@ -9,7 +9,7 @@ A document's slug is its filename without `.yml`. Each slug listed under the `re
 
     realizes: intentional-cli  # https://github.com/wyrd-company/intentional/blob/main/concepts/intentional-cli.yml
 
-A relationship list is block style, one item per line, so each item can carry its own URL comment; a flow-style list such as `[a, b]` fails. A relationship list may not name the same slug twice.
+A relationship list is block style, one item per line, so each item can carry its own URL comment; a flow-style list such as `[a, b]` fails. A relationship list may not be empty or name the same slug twice.
 
 The check parses YAML with ruamel.yaml, which keeps each node's comments, and reads the comment that ruamel attaches to each value on that value's own line. It reads this repository only and does not fetch the URLs.
 
@@ -80,12 +80,15 @@ def check(root: Path) -> list[str]:
         relationships = document.get("relationships") if isinstance(document, CommentedMap) else None
         if not isinstance(relationships, CommentedMap):
             continue
-        flow = [name for name, value in relationships.items() if isinstance(value, CommentedSeq) and value.fa.flow_style()]
+        empty = [name for name, value in relationships.items() if value is None or (isinstance(value, CommentedSeq) and not value)]
+        for name in empty:
+            failures.append(f"{path.relative_to(root)}: {name}: names no document; remove the relationship or list its documents")
+        flow = [name for name, value in relationships.items() if name not in empty and isinstance(value, CommentedSeq) and value.fa.flow_style()]
         for name in flow:
             failures.append(f"{path.relative_to(root)}: {name}: relationship lists must be block style, one item per line with any URL comment on the item's line")
         seen = set()
         for name, slug, comment, index in relationship_values(relationships):
-            if name in flow:
+            if name in flow or name in empty:
                 continue
             where = f"{path.relative_to(root)}: {name} {slug}"
             if index is not None:
