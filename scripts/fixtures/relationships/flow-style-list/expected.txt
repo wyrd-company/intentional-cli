@@ -1,0 +1,1 @@
+docs/technical-designs/sample.yml: references: relationship lists must be block style, one item per line with any URL comment on the item's line
