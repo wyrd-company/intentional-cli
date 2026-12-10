@@ -28,6 +28,7 @@
         "homebrew_from_release": true,
         "homebrew_tap": "wyrd-company/homebrew-tools",
         "hooks": [
+          "site publish-site.yml intentional follows=github-release secrets=INTENTIONAL_FOO_APP_CLIENT_ID,INTENTIONAL_FOO_APP_PRIVATE_KEY",
           "release-attestations verify-release-assets.yml intentional follows=github-release permissions=contents:read,attestations:read",
           "template-pin update-template-pin.yml intentional follows=github-release,crates-io,npm,homebrew,github-action-major-tag permissions=contents:read,attestations:read"
         ],
@@ -219,7 +220,7 @@
           "origin": "toha"
         },
         ".github/intentional/plan.json": {
-          "blob": "1d35b2eb6788bd24f10d26d28112444415136aa3",
+          "blob": "8b0e1391ed7a7d4212bef83c5988678567451d5a",
           "mode": "100644",
           "origin": "toha"
         },
@@ -260,6 +261,11 @@
         },
         ".github/workflows/run-release-attestations.yml": {
           "blob": "4b82bbeb2af6d28d348dd37de434f49dc09c59a7",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/workflows/run-site.yml": {
+          "blob": "3f316e58797a6cd7651e6b5c6eaf9a508bd4d4f2",
           "mode": "100644",
           "origin": "toha"
         },

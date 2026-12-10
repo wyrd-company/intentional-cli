@@ -53,6 +53,12 @@
     }
   },
   "hooks": {
+    "site": {
+      "release_unit": "intentional",
+      "follows": [
+        "github-release"
+      ]
+    },
     "release-attestations": {
       "release_unit": "intentional",
       "follows": [
@@ -89,6 +95,7 @@
     "published:npm": "publish-npm.yml",
     "published:homebrew": "publish-homebrew.yml",
     "published:github-action-major-tag": "publish-github-action-major-tag.yml",
+    "ran:site": "run-site.yml",
     "ran:release-attestations": "run-release-attestations.yml",
     "ran:template-pin": "run-template-pin.yml"
   }
