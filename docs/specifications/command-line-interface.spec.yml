@@ -346,8 +346,6 @@ commands:
         repeatable: false
         conflicts-with:
           - plan
-        groups:
-          - tag-mode
       - name: version
         flags:
           - --version
@@ -386,13 +384,12 @@ commands:
         flags:
           - --plan
         kind: option
-        description: Digest-bound Release Plan to verify before creating Release tags.
+        description: >-
+          Digest-bound Release Plan to verify before creating Release tags. Without it, tag recovers the applied Release from the working tree and plans its tags locally.
         required: false
         repeatable: false
         conflicts-with:
           - baseline
-        groups:
-          - tag-mode
         value:
           type: file
           arity:
@@ -405,13 +402,6 @@ commands:
         description: Print tag operations without changing Git state.
         required: false
         repeatable: false
-    groups:
-      - name: tag-mode
-        members:
-          - baseline
-          - plan
-        rule: exactly-one
-        description: Tag creation either establishes a baseline or verifies a Release Plan.
     output:
       modes:
         - name: operations
@@ -423,11 +413,14 @@ commands:
         - code: 1
           meaning: Arguments, Release state, plan verification, or tag creation failed.
     examples:
+      - intentional tag
       - intentional tag --plan release-plan.json
       - intentional tag --plan release-plan.json --phase before-publication
       - intentional tag --baseline --version example-unit=1.2.3
     notes:
       - Relative plan paths resolve from --directory.
+      - >-
+        --baseline and --plan are optional and cannot be combined. Without either, tag recovers the Release the working tree applied and creates its tags, as with a plan recovered locally.
       - Repeating --version for the same identity fails.
       - >-
         Without --phase, the command creates only tags that require no phase.
