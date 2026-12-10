@@ -1,7 +1,7 @@
 $schema: https://refinery.systems/ontology/technical-design
 relationships:
   part-of: intent-driven-polyglot-release
-  realizes: intentional-cli
+  realizes: intentional-cli  # https://github.com/wyrd-company/intentional/blob/main/concepts/intentional-cli.yml
 objective: >-
   Reconcile repository evidence and explicit owner decisions into one complete Release Workspace configuration, including authority transfer from recognized release tools, and hand the result to a release process.
 proposed-design:
