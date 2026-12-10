@@ -66,11 +66,13 @@ The minimum supported Rust version is 1.88. The library crate is `intentional-co
 
 Run `intentional init` in a Git repository. Resolve the generated candidates, rerun initialization, and verify current-version authority. Then declare changes with intents, apply a release plan, commit, and tag.
 
-- [Initialization](https://wyrd.foo/docs/intentional/initialization): candidate resolution examples, already released repositories, Go baselines, and Changesets adoption.
-- [Usage](https://wyrd.foo/docs/intentional/usage): intents, graduation to 1.0.0, release plans, tags, build versions, and prerelease channels.
-- [Configuration](https://wyrd.foo/docs/intentional/config): release units, projections, tag templates, version interpretation, the `contract-1` upgrade, dependency propagation, and release groups.
-- [Installation](https://wyrd.foo/docs/intentional/install): platforms, binary verification, and the GitHub Action's inputs.
-- [Overview](https://wyrd.foo/docs/intentional/overview): the release model and supported ecosystems.
+- [Get started](https://intentional.foo/docs/cli/get-started/): install `intentional`, declare a first change, and release it.
+- [Initialization](https://intentional.foo/docs/cli/initialization/): candidate resolution examples, already released repositories, Go baselines, and Changesets adoption.
+- [Usage](https://intentional.foo/docs/cli/usage/): intents, graduation to 1.0.0, release plans, tags, build versions, and prerelease channels.
+- [Configuration](https://intentional.foo/docs/cli/config/): release units, projections, tag templates, version interpretation, the `contract-1` upgrade, dependency propagation, and release groups.
+- [Installation](https://intentional.foo/docs/cli/install/) and [platforms](https://intentional.foo/docs/cli/platforms/): every way to install, binary verification, and Linux GNU compatibility.
+- [Release automation](https://intentional.foo/docs/cli/release-automation/): the GitHub Action's commands, inputs, and outputs.
+- [Overview](https://intentional.foo/docs/cli/overview/): the release model and supported ecosystems.
 
 Print the complete agent workflow guide embedded in your installed version:
 
