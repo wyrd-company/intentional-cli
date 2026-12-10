@@ -14,7 +14,7 @@ The `intentional` command line tool and its GitHub Action. `intentional` is an i
 
 Terms the CLI and Intentional Release share are defined in the product repository, [wyrd-company/intentional](https://github.com/wyrd-company/intentional):
 
-- [Release](https://github.com/wyrd-company/intentional/blob/main/terms/release.yml): one version of one or more release units, identified by the repository and its version tag.
+- [Release](https://github.com/wyrd-company/intentional/blob/main/terms/release.yml): a set of release units of a repository released together, each at its own new version, identified by the repository and the release's version tag.
 - [Release unit](https://github.com/wyrd-company/intentional/blob/main/terms/release-unit.yml): one thing a repository versions and releases together, with one version, changelog and primary tag.
 - [Change intent](https://github.com/wyrd-company/intentional/blob/main/terms/change-intent.yml): a file, one for each change, naming the release units it affects, its significance and its changelog text.
 - [Release model](https://github.com/wyrd-company/intentional/blob/main/terms/release-model.yml): the committed description of a repository's release units that release processes read.
@@ -66,7 +66,5 @@ Terms only the CLI uses are defined by its specifications:
 ## Code review
 
 Review every change against [the semantic versioning design](docs/technical-designs/semantic-versioning.yml). List the public surfaces it touches before accepting its Change Intent: the command line, the Action's inputs and outputs, the published crate API, configuration, Change Intents, the Release Model, durable records, and verification behavior. The Change Intent records the highest Semantic Versioning impact among them.
-
-An added config field is minor only when it is optional, requires explicit selection, and omitting it preserves existing behavior. A required change or a changed default is major. A correction within the accepted contract is a patch.
 
 Apply [the backward compatibility policy](docs/policies/pol-backward-compatibility.yml) and [standard](docs/standards/std-backward-compatibility.yml) as a separate gate. A correct major classification does not waive permanent record verification, migration, schema retention, or binary retention promises.
