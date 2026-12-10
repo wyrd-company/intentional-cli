@@ -96,6 +96,7 @@ tasks:
       - gifsicle --batch --optimize=3 --colors 256 docs/user/assets/demo.gif
 
   docs:check:
-    desc: Validate public documentation and its generated demo
+    desc: Validate public documentation, its generated demo, and design document relationships
     cmds:
       - bash scripts/check-docs.sh
+      - python3 -I scripts/check-relationships.py

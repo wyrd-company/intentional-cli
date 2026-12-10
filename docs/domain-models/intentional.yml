@@ -1,6 +1,6 @@
 $schema: https://refinery.systems/ontology/domain-model
 relationships:
-  models: intentional-cli
+  models: intentional-cli  # https://github.com/wyrd-company/intentional/blob/main/concepts/intentional-cli.yml
 description: >-
   Intentional models a release workspace that turns pending change intent into one authoritative tag-backed Release. A release process outside Intentional drives the protocol and owns release records and publication; it reads the workspace through the Release Model, a derived projection of Release Workspace configuration. Git repositories, release processes, the Release Model, and serialized record files are infrastructure or projections rather than domain aggregates.
 aggregates:

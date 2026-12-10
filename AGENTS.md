@@ -49,7 +49,14 @@ Terms only the CLI uses are defined by its specifications:
 
 - Checks: `task check` runs the continuous-integration checks locally; run it before handoff. [CONTRIBUTING.md](CONTRIBUTING.md) has setup, review and releasing.
 - Run `task self-check` to check this repository with the binary built from this checkout. The ambient `intentional` on `PATH` is a released version and does not know unreleased configuration.
-- Product-level documents live in [wyrd-company/intentional](https://github.com/wyrd-company/intentional): the CLI concept, the jobs, the personas and the shared terms. Change them there, not here. A relationship whose slug has no document in `docs/`, such as `intentional-cli`, names that repository's document.
+- Product-level documents live in [wyrd-company/intentional](https://github.com/wyrd-company/intentional): the CLI concept, the jobs, the personas and the shared terms. Change them there, not here.
+- A relationship slug names a design document in `docs/`. A relationship to a document in another repository carries that document's URL as a line comment, as the product repository does; `task docs:check` fails on any other slug. The CLI concept is the one such target today:
+
+  ```yaml
+  realizes: intentional-cli  # https://github.com/wyrd-company/intentional/blob/main/concepts/intentional-cli.yml
+  ```
+
+- `release-model` names both [a technical design](docs/technical-designs/release-model.yml) and [a specification](docs/specifications/release-model.yml). Relationships to it here mean the technical design. The product term of the same name is never a bare-slug target.
 - The release system, the Intentional Release service and the release chain template, lives in [wyrd-company/intentional-release](https://github.com/wyrd-company/intentional-release).
 - A change users can see needs a matching pull request in [wyrd-company/intentional.foo](https://github.com/wyrd-company/intentional.foo), under `docs/user/`, which holds all user documentation.
 - Every change an adopter can see needs a Change Intent under `.intentional/intents/`.
