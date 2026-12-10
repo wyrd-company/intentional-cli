@@ -62,6 +62,7 @@ Terms only the CLI uses are defined by its specifications:
 - The release system, the Intentional Release service and the release chain template, lives in [wyrd-company/intentional-release](https://github.com/wyrd-company/intentional-release).
 - A change users can see needs a matching pull request in [wyrd-company/intentional.foo](https://github.com/wyrd-company/intentional.foo), under `docs/user/`, which holds all user documentation.
 - Every change an adopter can see needs a Change Intent under `.intentional/intents/`.
+- Each CLI release opens a pull request on intentional.foo with its release notes, changelog and the schemas in `docs/specifications/` (the `site` release hook, `publish-site.yml`). intentional.foo never replaces a published schema, so a schema change needs a new `$id`.
 - `docs/` is the source of truth for behavior not yet implemented. Write design and specification documents as present-tense statements of what the CLI is.
 - Do not hand-edit `.intentional/release-model.json`, Release Plans, `CHANGELOG.md` or `Cargo.lock`. Change their source or run the command that owns them.
 
