@@ -3,7 +3,7 @@ name: Maintain only current Intentional compatibility line
 
 relationships:
   contextualizes:
-    - intentional
+    - intentional-cli
     - semantic-versioning
     - pol-backward-compatibility
     - std-backward-compatibility

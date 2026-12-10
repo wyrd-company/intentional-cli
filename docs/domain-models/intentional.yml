@@ -1,6 +1,6 @@
 $schema: https://refinery.systems/ontology/domain-model
 relationships:
-  models: intentional
+  models: intentional-cli
 description: >-
   Intentional models a release workspace that turns pending change intent into
   one authoritative tag-backed Release. A release process outside Intentional
