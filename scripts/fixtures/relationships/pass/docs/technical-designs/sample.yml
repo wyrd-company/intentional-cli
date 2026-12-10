@@ -1,0 +1,4 @@
+$schema: https://refinery.systems/ontology/technical-design
+relationships:
+  realizes: intentional-cli  # https://github.com/wyrd-company/intentional/blob/main/concepts/intentional-cli.yml
+objective: A design whose relationship to another repository carries its URL.

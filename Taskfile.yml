@@ -111,3 +111,4 @@ tasks:
       - "{{.RYL}} check --markdown docs/user"
       - bash scripts/check-docs.sh
       - python3 -I scripts/check-relationships.py
+      - bash scripts/test-check-relationships.sh
