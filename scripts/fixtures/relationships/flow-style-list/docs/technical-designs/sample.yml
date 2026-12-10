@@ -1,0 +1,4 @@
+$schema: https://refinery.systems/ontology/technical-design
+relationships:
+  references: [intentional-cli]  # https://github.com/wyrd-company/intentional/blob/main/concepts/intentional-cli.yml
+objective: A flow-style relationship list cannot carry a URL comment for each item.

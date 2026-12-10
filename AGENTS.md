@@ -56,6 +56,8 @@ Terms only the CLI uses are defined by its specifications:
   realizes: intentional-cli  # https://github.com/wyrd-company/intentional/blob/main/concepts/intentional-cli.yml
   ```
 
+  Write relationship lists in block style, one item per line, with the URL comment on the item's line; the check rejects flow-style lists such as `[a, b]`.
+
 - `release-model` names both [a technical design](docs/technical-designs/release-model.yml) and [a specification](docs/specifications/release-model.yml). Relationships to it here mean the technical design. The product term of the same name is never a bare-slug target.
 - The release system, the Intentional Release service and the release chain template, lives in [wyrd-company/intentional-release](https://github.com/wyrd-company/intentional-release).
 - A change users can see needs a matching pull request in [wyrd-company/intentional.foo](https://github.com/wyrd-company/intentional.foo), under `docs/user/`, which holds all user documentation.
