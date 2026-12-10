@@ -72,12 +72,20 @@ tasks:
       - scripts/release/test-release-packaging.sh
       - scripts/release/test-homebrew-publication.sh
       - scripts/release/test-template-pin.sh
+      - scripts/release/test-site-artifact.sh
       - scripts/release/test-release-workflow-baseline.sh
       - scripts/release/assert-linux-gnu-baseline-provenance.sh
       - scripts/release/assert-consumer-contract.sh
       - scripts/release/assert-action-inputs.sh
       - scripts/release/assert-action-install.sh
       - scripts/release/test-self-hosted-tag.sh
+
+  release:site-artifact:
+    desc: Build the intentional.foo release artifact into OUT from the newest changelog section, as a dry run does
+    cmds:
+      - python3 -I scripts/release/build-site-artifact.py {{ .OUT }} --latest
+    requires:
+      vars: [OUT]
 
   self-release:verify:
     desc: Build the workspace binary and verify self-hosted tag acceptance of a sealed plan

@@ -1,0 +1,93 @@
+# ---
+# relationships:
+#   publishes: intent-driven-polyglot-release
+# ---
+name: Publish to intentional.foo
+
+# The release hook site (run-site.yml) calls this workflow at the CLI's
+# version tag. It builds the artifact intentional.foo publishes (the release
+# notes, the CLI changelog, and the JSON schemas the CLI ships) and calls
+# intentional.foo's publish-release workflow, which opens a pull request there.
+# Dispatch it by hand with dry-run to check an artifact without opening one.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: The CLI version tag to publish; empty for the tag the caller runs at
+        type: string
+        default: ""
+      dry-run:
+        description: Build and place the files on intentional.foo's main, and show the diff, but open no pull request
+        type: boolean
+        default: false
+    secrets:
+      INTENTIONAL_FOO_APP_CLIENT_ID:
+        required: false
+      INTENTIONAL_FOO_APP_PRIVATE_KEY:
+        required: false
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: The CLI version tag to publish; empty for the newest changelog section at the dispatched commit (dry run only)
+        type: string
+        default: ""
+      dry-run:
+        description: Open no pull request on intentional.foo
+        type: boolean
+        default: true
+
+permissions: {}
+
+jobs:
+  artifact:
+    name: Build the site artifact
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+      date: ${{ steps.build.outputs.date }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: build
+        name: Build the artifact
+        env:
+          TAG: ${{ inputs.ref || (github.ref_type == 'tag' && github.ref_name) || '' }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          if [[ -n "$TAG" ]]; then
+            python3 -I scripts/release/build-site-artifact.py "$RUNNER_TEMP/site-artifact" --tag "$TAG"
+          elif [[ "$DRY_RUN" == true ]]; then
+            python3 -I scripts/release/build-site-artifact.py "$RUNNER_TEMP/site-artifact" --latest
+          else
+            echo "::error::Publish a version tag, or set dry-run."
+            exit 1
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: intentional-foo
+          path: ${{ runner.temp }}/site-artifact/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish
+    needs: artifact
+    permissions: {}
+    # wyrd-company/intentional.foo#17 at its head, ac2f601. Move this pin to
+    # the merged commit on intentional.foo's main once that pull request and
+    # the site's stack below it merge.
+    uses: wyrd-company/intentional.foo/.github/workflows/publish-release.yml@ac2f6013db887446a89d9491780fd0d39396c85e
+    with:
+      component: intentional
+      version: ${{ needs.artifact.outputs.version }}
+      artifact: intentional-foo
+      date: ${{ needs.artifact.outputs.date }}
+      dry-run: ${{ inputs.dry-run }}
+    secrets:
+      app-client-id: ${{ secrets.INTENTIONAL_FOO_APP_CLIENT_ID }}
+      app-private-key: ${{ secrets.INTENTIONAL_FOO_APP_PRIVATE_KEY }}
