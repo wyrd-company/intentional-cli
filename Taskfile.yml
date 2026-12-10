@@ -4,6 +4,11 @@
 # ---
 version: "3"
 
+# Pinned Markdown and YAML tools, run the same way here and in CI.
+vars:
+  RUMDL: uvx --no-build --exclude-newer '3 days' --from rumdl==0.3.11 rumdl
+  RYL: uvx --no-build --exclude-newer '3 days' --from ryl==0.30.0 ryl
+
 tasks:
   build:
     desc: Build the complete Rust workspace
@@ -25,9 +30,9 @@ tasks:
     desc: Run Clippy with warnings denied, and check the Markdown and YAML of the root documents and docs/ and their formatting
     cmds:
       - cargo clippy --workspace --all-targets -- -D warnings
-      - rumdl check README.md CONTRIBUTING.md AGENTS.md docs
-      - ryl check README.md CONTRIBUTING.md AGENTS.md docs
-      - ryl format --check README.md CONTRIBUTING.md AGENTS.md docs
+      - "{{.RUMDL}} check README.md CONTRIBUTING.md AGENTS.md docs"
+      - "{{.RYL}} check README.md CONTRIBUTING.md AGENTS.md docs"
+      - "{{.RYL}} format --check README.md CONTRIBUTING.md AGENTS.md docs"
 
   fmt:
     desc: Format all Rust code
@@ -54,7 +59,7 @@ tasks:
     cmds:
       - actionlint .github/workflows/*.yml
       - shellcheck scripts/release/*.sh
-      - ryl check .github/workflows/*.yml Taskfile.yml .intentional/config.yml
+      - "{{.RYL}} check .github/workflows/*.yml Taskfile.yml .intentional/config.yml"
       - python3 scripts/release/verify-versions.py
       - >-
         yq -e
@@ -101,5 +106,8 @@ tasks:
   docs:check:
     desc: Validate public documentation, its generated demo, and design document relationships
     cmds:
+      - "{{.RUMDL}} check docs/user"
+      - "{{.RYL}} check docs/user/docs.yml .github/workflows/publish-docs.yml Taskfile.yml"
+      - "{{.RYL}} check --markdown docs/user"
       - bash scripts/check-docs.sh
       - python3 -I scripts/check-relationships.py
