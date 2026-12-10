@@ -1,0 +1,6 @@
+$schema: https://refinery.systems/ontology/technical-design
+relationships:
+  realizes: intentional-cli  # https://github.com/wyrd-company/intentional/blob/main/concepts/intentional-cli.yml
+  related-to:
+    - intentional-cli
+objective: A design whose second relationship to the same slug carries no URL.
