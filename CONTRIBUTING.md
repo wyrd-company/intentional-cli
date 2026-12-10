@@ -71,6 +71,22 @@ After a stable CLI release's publication targets are serving the release, [the t
 
 A failed pin hook leaves the Intentional release incomplete after publication. Releases for the same units can wait behind it, including a docs-only release when the CLI release also carries docs. Use **Retry** on the Intentional Release check after fixing the cause, or **Abandon** to stop tracking the incomplete release. A newer CLI release can also supersede it.
 
+### Tag a release with the binary it releases
+
+Sometimes the release being applied changes how tags are written, such as the tagger headers, so its tags must come from the binary built from the release commit, not from the published `intentional` that sealed the plan. Never create those tags with the installed older binary. Build the workspace binary and check the sealed plan with it; this runs `intentional tag --plan "$SEALED_PLAN" --dry-run` and changes nothing:
+
+```console
+SEALED_PLAN=/path/to/release-plan.json task self-release:verify
+```
+
+To create the annotated tags, run the guarded task. It makes the same build, version-agreement and sealed-plan checks, then runs `target/release/intentional tag --plan "$SEALED_PLAN"` without `--dry-run`:
+
+```console
+SEALED_PLAN=/path/to/release-plan.json CREATE_ACK=create-annotated-tag task self-release:tag
+```
+
+`CREATE_ACK` must be exactly `create-annotated-tag`. CI and routine checks run only `task self-release:verify` and `scripts/release/test-self-hosted-tag.sh`, never the create path.
+
 ### Before the first release from this repository
 
 1. In `wyrd-company/intentional`, use **Abandon** on the Intentional Release check for the draft `0.6.2` release. Stop the old release chain there. Do not archive or freeze that repository: it stays live as the product documents repository, and its releases up to `0.6.1` and their tags stay published so existing downloads and the npm installer keep working. Finish these steps before the first cut here so only this repository publishes `0.6.2`. Once the old chain is stopped, switch the crates.io and npm trusted publishers to the new repository, retire the old chain's Homebrew deploy key, and move access to the docs publisher secrets to the new repository. [Code changes carried over from the old repository](https://github.com/wyrd-company/intentional-cli/pull/17)
