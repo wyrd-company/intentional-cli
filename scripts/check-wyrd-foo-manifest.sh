@@ -55,20 +55,23 @@ if (( ${#problems[@]} > 0 )); then
   exit 1
 fi
 
-# --- The manifest: wyrd.foo's validator at the pinned commit. ----------------
-workflow="$repo/.github/workflows/publish-wyrd-foo.yml"
-pins="$(sed -n 's|^ *uses: wyrd-company/wyrd\.foo/\.github/workflows/publish-docs\.yml@\([0-9a-f]\{40\}\)\b.*$|\1|p' "$workflow")"
-if [[ "$(wc -l <<<"$pins")" != 1 || -z "$pins" ]]; then
-  echo "$workflow must pin wyrd.foo's publish-docs.yml to exactly one commit SHA." >&2
+# --- The manifest: wyrd.foo's validator at the pinned ref. -------------------
+# The announcement job's whole `uses` value, parsed as YAML: wyrd.foo's
+# publish-docs.yml at exactly one commit SHA or one vX.Y.Z tag.
+workflow="$root/.github/workflows/publish-wyrd-foo.yml"
+uses="$(yq -r '.jobs.announce.uses' "$workflow")"
+if [[ ! "$uses" =~ ^wyrd-company/wyrd\.foo/\.github/workflows/publish-docs\.yml@([0-9a-f]{40}|v[0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+  echo "$workflow: jobs.announce.uses must be wyrd-company/wyrd.foo/.github/workflows/publish-docs.yml@ a 40-character commit SHA or a vX.Y.Z tag, not: $uses" >&2
   exit 1
 fi
+pin="${BASH_REMATCH[1]}"
 cache="${INTENTIONAL_WYRD_FOO_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/intentional-cli/wyrd.foo}"
-validator="$cache/$pins"
+validator="$cache/$pin"
 if [[ ! -f "$validator/.installed" ]]; then
   mkdir -p "$cache"
   staging="$(mktemp -d "$cache/download.XXXXXX")"
   trap 'rm -rf "$staging"' EXIT
-  curl --fail --silent --show-error --location "https://codeload.github.com/wyrd-company/wyrd.foo/tar.gz/$pins" | tar -xz -C "$staging" --strip-components=1
+  curl --fail --silent --show-error --location "https://codeload.github.com/wyrd-company/wyrd.foo/tar.gz/$pin" | tar -xz -C "$staging" --strip-components=1
   # The pnpm version wyrd.foo pins in its packageManager field, run through npm.
   package_manager="$(jq -r .packageManager "$staging/package.json")"
   (cd "$staging" && npm exec --yes --package="$package_manager" -- pnpm install --frozen-lockfile --ignore-scripts >/dev/null)

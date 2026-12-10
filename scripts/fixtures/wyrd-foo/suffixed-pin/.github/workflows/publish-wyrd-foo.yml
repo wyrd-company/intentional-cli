@@ -1,0 +1,57 @@
+# ---
+# relationships:
+#   publishes: intent-driven-polyglot-release
+# ---
+name: Announce on wyrd.foo
+
+# The release hook wyrd-foo (run-wyrd-foo.yml) calls this workflow at the
+# CLI's version tag. wyrd.foo's publisher reads docs/user/docs.yml, which
+# announces intentional as an external product, with the GitHub Release and
+# CHANGELOG.md of that tag, and pushes them to wyrd.foo's main. Dispatch it by
+# hand with dry-run to compute and commit into a clone of wyrd.foo without
+# pushing.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: The CLI version tag to announce; empty for the tag the caller runs at
+        type: string
+        default: ""
+      dry-run:
+        description: Compute and commit into a clone of wyrd.foo, without pushing
+        type: boolean
+        default: false
+    secrets:
+      WYRD_TOOLS_DOCS_PUBLISHER_APP_ID:
+        required: true
+      WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY:
+        required: true
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: The CLI version tag to announce
+        type: string
+        required: true
+      dry-run:
+        description: Push nothing to wyrd.foo
+        type: boolean
+        default: true
+
+permissions: {}
+
+jobs:
+  announce:
+    name: Announce
+    permissions:
+      contents: read
+    # wyrd-company/wyrd.foo#118 at its head, d536717: v2 accepts an external
+    # product only from the minor release that follows that pull request. Move
+    # this pin to that release's commit (expected v2.6.0) once it is tagged.
+    uses: wyrd-company/wyrd.foo/.github/workflows/publish-docs.yml@d5367179465167093e8369448197f4657092f371-review-probe
+    with:
+      ref: ${{ inputs.ref || github.ref_name }}
+      feature: false
+      dry-run: ${{ inputs.dry-run }}
+    secrets:
+      WYRD_TOOLS_DOCS_PUBLISHER_APP_ID: ${{ secrets.WYRD_TOOLS_DOCS_PUBLISHER_APP_ID }}
+      WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY: ${{ secrets.WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY }}
