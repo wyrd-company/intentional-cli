@@ -29,6 +29,7 @@
         "homebrew_tap": "wyrd-company/homebrew-tools",
         "hooks": [
           "site publish-site.yml intentional follows=github-release secrets=INTENTIONAL_FOO_APP_CLIENT_ID,INTENTIONAL_FOO_APP_PRIVATE_KEY",
+          "wyrd-foo publish-wyrd-foo.yml intentional follows=github-release secrets=WYRD_TOOLS_DOCS_PUBLISHER_APP_ID,WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY",
           "release-attestations verify-release-assets.yml intentional follows=github-release permissions=contents:read,attestations:read",
           "template-pin update-template-pin.yml intentional follows=github-release,crates-io,npm,homebrew,github-action-major-tag permissions=contents:read,attestations:read"
         ],
@@ -85,6 +86,14 @@
                   "mode": "committed",
                   "native_identity": "@wyrd-company/intentional",
                   "workspace_file": "npm/package.json"
+                },
+                {
+                  "adapter": "yaml",
+                  "file": "/docs/user/docs.yml",
+                  "generic": true,
+                  "mode": "committed",
+                  "pointer": "/products/intentional/version",
+                  "workspace_file": "docs/user/docs.yml"
                 }
               ],
               "release_record": "required",
@@ -220,7 +229,7 @@
           "origin": "toha"
         },
         ".github/intentional/plan.json": {
-          "blob": "8b0e1391ed7a7d4212bef83c5988678567451d5a",
+          "blob": "a6257c0acfa2692f10a8a569a7a98adf5aef4462",
           "mode": "100644",
           "origin": "toha"
         },
@@ -271,6 +280,11 @@
         },
         ".github/workflows/run-template-pin.yml": {
           "blob": "0de9807947abcaaaba2d9064cbc8743d80bbc0bd",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/workflows/run-wyrd-foo.yml": {
+          "blob": "824b63a9619117ca51fe51ee29005ee816391309",
           "mode": "100644",
           "origin": "toha"
         },
