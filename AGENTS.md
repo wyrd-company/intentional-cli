@@ -6,49 +6,60 @@ relationships:
     - std-backward-compatibility
 ---
 
-# Intentional
+# intentional-cli
 
-Intentional is an intent-driven polyglot release and versioning tool.
+The `intentional` command line tool and its GitHub Action. `intentional` is an intent-driven polyglot release and versioning CLI, written in Rust: Change Intents say what changes, annotated Git tags record what was released, and manifests are format-preserving projections of that state. The Action in `action.yml` installs the CLI in a workflow and runs one of its commands.
 
-## Commands
+## Glossary
 
-Use `task --list` to discover repository commands. Run `task check` before
-handoff; it is the full continuous-integration gate.
+Terms the CLI and Intentional Release share are defined in the product repository, [wyrd-company/intentional](https://github.com/wyrd-company/intentional):
 
-Check this repository with the workspace binary: `task self-check` runs
-`intentional check` built from this checkout. The ambient `intentional` on
-`PATH` is a released version and does not know unreleased configuration.
+- [Release](https://github.com/wyrd-company/intentional/blob/main/terms/release.yml): one version of one or more release units, identified by the repository and its version tag.
+- [Release unit](https://github.com/wyrd-company/intentional/blob/main/terms/release-unit.yml): one thing a repository versions and releases together, with one version, changelog and primary tag.
+- [Change intent](https://github.com/wyrd-company/intentional/blob/main/terms/change-intent.yml): a file, one for each change, naming the release units it affects, its significance and its changelog text.
+- [Release model](https://github.com/wyrd-company/intentional/blob/main/terms/release-model.yml): the committed description of a repository's release units that release processes read.
+- [Tag record](https://github.com/wyrd-company/intentional/blob/main/terms/tag-record.yml): the message of an annotated tag Intentional creates, which makes a release verifiable from Git alone.
 
-## Repository conventions
+Terms only the CLI uses are defined by its specifications:
 
-- Treat `docs/` as the source of truth for unimplemented workflow behavior.
-- Write design and specification artifacts as clean present-tense copy.
-- Add or update an Intentional Change Intent for every adopter-visible change.
+- [Release workspace](docs/specifications/release-workspace.yml): the release configuration in `.intentional/config.yml`, which owns the release units and their projections.
+- [Release plan](docs/specifications/release-plan.yml): the canonical, digest-sealed description of the next release that `intentional plan` emits and `apply` and `tag` consume.
+- [Initialization plan](docs/specifications/initialization-plan.yml): the reviewed candidates and resolutions `intentional init` reconciles into a release workspace.
+
+## Orient
+
+```tree
+.
+├── crates/
+│   ├── core/                     # intentional-core: the release domain, ecosystem adapters and the embedded schemas
+│   └── cli/                      # intentional-cli: the `intentional` binary; skills/intentional/SKILL.md is the guide `intentional skill` prints
+├── action.yml                    # The GitHub Action
+├── npm/                          # The @wyrd-company/intentional launcher that downloads the release binary
+├── docs/
+│   ├── domain-models/            # The CLI's domain model
+│   ├── specifications/           # Public formats and the command line; the *.schema.yml files are built into the binary
+│   ├── technical-designs/        # How the CLI is built, and how its version follows its public surfaces
+│   ├── decisions/                # Decision records
+│   ├── policies/ and standards/  # Backward compatibility
+│   └── user/                     # Published user docs; moving to wyrd-company/intentional.foo
+├── scripts/release/              # The checks and helpers this repository's release chain runs
+├── .intentional/                 # This repository's own release configuration, intents and Release Model
+└── .github/intentional/plan.json # The release chain plan, rendered from the template pinned in .toha.json
+```
+
+- Checks: `task check` runs the continuous-integration checks locally; run it before handoff. [CONTRIBUTING.md](CONTRIBUTING.md) has setup, review and releasing.
+- Run `task self-check` to check this repository with the binary built from this checkout. The ambient `intentional` on `PATH` is a released version and does not know unreleased configuration.
+- Product-level documents live in [wyrd-company/intentional](https://github.com/wyrd-company/intentional): the CLI concept, the jobs, the personas and the shared terms. Change them there, not here. A relationship whose slug has no document in `docs/`, such as `intentional-cli`, names that repository's document.
+- The release system, the Intentional Release service and the release chain template, lives in [wyrd-company/intentional-release](https://github.com/wyrd-company/intentional-release).
+- A change users can see needs a matching pull request in [wyrd-company/intentional.foo](https://github.com/wyrd-company/intentional.foo), under `docs/user/`, which holds all user documentation.
+- Every change an adopter can see needs a Change Intent under `.intentional/intents/`.
+- `docs/` is the source of truth for behavior not yet implemented. Write design and specification documents as present-tense statements of what the CLI is.
+- Do not hand-edit `.intentional/release-model.json`, Release Plans, `CHANGELOG.md`, `docs/user/CHANGELOG.md` or `Cargo.lock`. Change their source or run the command that owns them.
 
 ## Code review
 
-Review every change against `docs/technical-designs/semantic-versioning.yml`.
-Enumerate affected public surfaces before accepting its Change Intent:
-command-line interface, GitHub Action inputs and outputs, published crate
-application programming interface (API), configuration, Change Intents, the
-Release Model, durable records, and verification behavior. The Intent records
-the highest Semantic Versioning (SemVer) impact among them.
+Review every change against [the semantic versioning design](docs/technical-designs/semantic-versioning.yml). List the public surfaces it touches before accepting its Change Intent: the command line, the Action's inputs and outputs, the published crate API, configuration, Change Intents, the Release Model, durable records, and verification behavior. The Change Intent records the highest Semantic Versioning impact among them.
 
-An added config field is minor only when it is optional, requires
-explicit selection, and omission preserves existing behavior. A required change
-or changed default is major. A correction within the accepted contract is patch.
+An added config field is minor only when it is optional, requires explicit selection, and omitting it preserves existing behavior. A required change or a changed default is major. A correction within the accepted contract is a patch.
 
-Apply `docs/policies/backward-compatibility.yml` and
-`docs/standards/backward-compatibility.yml` as a separate review gate. A correct
-major classification does not waive permanent record verification, migration,
-schema retention, or binary retention promises.
-
-## Owned output
-
-Do not hand-edit the Release Model, Release Plans, or Cargo's lockfile. Change
-their authoritative source or use the owning command.
-
-## Documentation
-
-User documentation is in `docs/user/`. Designs, specifications, policy,
-standards, and decisions are in their named `docs/` subdirectories.
+Apply [the backward compatibility policy](docs/policies/backward-compatibility.yml) and [standard](docs/standards/backward-compatibility.yml) as a separate gate. A correct major classification does not waive permanent record verification, migration, schema retention, or binary retention promises.
