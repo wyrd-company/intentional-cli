@@ -114,8 +114,9 @@ tasks:
       - gifsicle --batch --optimize=3 --colors 256 docs/assets/demo.gif
 
   docs:check:
-    desc: Validate the README demo and design document relationships, and keep user docs out of this repository
+    desc: Validate the wyrd.foo manifest with wyrd.foo's validator, the README demo and design document relationships, and keep user docs out of this repository
     cmds:
       - bash scripts/check-docs.sh
+      - bash scripts/test-wyrd-foo-manifest.sh
       - "{{.PYTHON}} scripts/check-relationships.py --self-test"
       - "{{.PYTHON}} scripts/check-relationships.py"

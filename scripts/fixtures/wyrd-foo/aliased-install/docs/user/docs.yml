@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=https://wyrd.foo/schemas/docs/v1.json
+# The wyrd.foo manifest: intentional as an external product, announced on
+# wyrd.foo with its releases and changelog and linking out to intentional.foo.
+# The wyrd-foo release hook publishes it; wyrd.foo's publisher reads it only
+# from this path. The intentional release unit writes `version`.
+schemaVersion: 1
+x-install: &install
+  - method: npm
+    os: [linux]
+    command: npm install --global @wyrd-company/intentional
+assets:
+  - assets/logo.svg
+  - assets/logo-dark.svg
+  - assets/favicon.svg
+products:
+  intentional:
+    name: intentional
+    version: 0.6.1
+    tagline: Intent-driven polyglot releases.
+    status: stable
+    category: Release & Versioning
+    order: 2
+    kinds:
+      - kind: cli
+        install: *install
+    external:
+      site: https://intentional.foo/
+      docs: https://intentional.foo/docs/
+      redirects:
+        overview: cli/overview/
+        install: cli/install/
+        initialization: cli/initialization/
+        usage: cli/usage/
+        config: cli/config/
+        changesets-adoption: cli/changesets-adoption/
+        release-verification: cli/release-verification/
+        release-automation: cli/release-automation/
+    logo: assets/logo.svg
+    logo-dark: assets/logo-dark.svg
+    favicon: assets/favicon.svg

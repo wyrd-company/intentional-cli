@@ -1,0 +1,1 @@
+docs/user/assets/guide.md is neither docs/user/docs.yml nor an image under docs/user/assets/
