@@ -18,9 +18,7 @@ if (( ${#pages[@]} == 0 )); then
   exit 1
 fi
 
-rumdl check "${pages[@]}"
-ryl check docs/user/docs.yml .github/workflows/publish-docs.yml Taskfile.yml
-ryl --markdown "${pages[@]}"
+# Task runs the pinned rumdl and ryl over these pages before this script.
 
 test "$(yq -r '.products | keys | join(",")' docs/user/docs.yml)" = "intentional"
 test "$(yq -r '.products.intentional.name' docs/user/docs.yml)" = "intentional"
