@@ -62,4 +62,4 @@ Review every change against [the semantic versioning design](docs/technical-desi
 
 An added config field is minor only when it is optional, requires explicit selection, and omitting it preserves existing behavior. A required change or a changed default is major. A correction within the accepted contract is a patch.
 
-Apply [the backward compatibility policy](docs/policies/backward-compatibility.yml) and [standard](docs/standards/backward-compatibility.yml) as a separate gate. A correct major classification does not waive permanent record verification, migration, schema retention, or binary retention promises.
+Apply [the backward compatibility policy](docs/policies/pol-backward-compatibility.yml) and [standard](docs/standards/std-backward-compatibility.yml) as a separate gate. A correct major classification does not waive permanent record verification, migration, schema retention, or binary retention promises.
