@@ -16,6 +16,8 @@ relationships:
 
 The tool supports npm, Cargo, Pub, PEP 621 Python projects, MSBuild projects, Go modules, Dev Container Features and Templates, and arbitrary JSON, TOML, and YAML version fields. It writes release state in the working tree and creates annotated tags.
 
+![intentional writing the Release Model, recording a Change Intent and previewing the next release](docs/user/assets/demo.gif)
+
 ## Install
 
 With Homebrew:
