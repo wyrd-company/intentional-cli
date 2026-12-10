@@ -40,6 +40,41 @@ jobs:
       - name: Check this repository with intentional
         run: cargo run --bin intentional -- check
 
+  docs-and-lint:
+    name: Docs and lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca  # stable
+        with:
+          components: clippy
+      - uses: arduino/setup-task@c0bc642852239c2689f73f4ea6459c29405f3c52  # v3.0.0
+        with:
+          version: "3.55.0"
+      # Task runs the rumdl and ryl versions pinned in Taskfile.yml through uvx.
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          version: "0.13.12"
+          enable-cache: false
+      - name: Install gifsicle for the docs check
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends gifsicle
+      # The docs checks need ripgrep built with PCRE2.
+      - name: Install ripgrep
+        env:
+          RIPGREP_VERSION: "16.0.0"
+          RIPGREP_SHA256: 54268ab4643c00a290a29b0086066d64b3f56236dd805ec64629a86f9bd29fd0
+        run: |
+          archive="$RUNNER_TEMP/ripgrep.tar.gz"
+          curl --fail --silent --show-error --location --output "$archive" \
+            "https://github.com/BurntSushi/ripgrep/releases/download/$RIPGREP_VERSION/ripgrep-$RIPGREP_VERSION-x86_64-unknown-linux-musl.tar.gz"
+          echo "$RIPGREP_SHA256  $archive" | sha256sum --check --strict
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/ripgrep-$RIPGREP_VERSION-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
+      - name: Check the public docs, the demo, and design document relationships
+        run: task docs:check
+      - name: Lint Rust, Markdown, and YAML
+        run: task lint
+
   path-semantics:
     name: Path semantics (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
