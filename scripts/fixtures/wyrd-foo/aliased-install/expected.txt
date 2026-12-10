@@ -1,0 +1,1 @@
+products.intentional.kinds[0].install: is not an allowed field

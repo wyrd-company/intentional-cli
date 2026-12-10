@@ -14,7 +14,7 @@ Use [GitHub Issues](https://github.com/wyrd-company/intentional-cli/issues) to r
 
 ## Setting up
 
-Use Rust 1.88 or later with Clippy and rustfmt, [Task](https://taskfile.dev/installation/), Node.js 18 or later for the npm launcher's tests, and the tools `task check` runs: [actionlint](https://github.com/rhysd/actionlint), [ShellCheck](https://github.com/koalaman/shellcheck), [yq](https://github.com/mikefarah/yq), [uv](https://docs.astral.sh/uv/getting-started/installation/), which runs the rumdl and ryl versions pinned in `Taskfile.yml`, [ripgrep](https://github.com/BurntSushi/ripgrep) built with PCRE2, [gifsicle](https://www.lcdf.org/gifsicle/), Python 3 and Git. Regenerating the docs demo with `task docs:demo` also needs [VHS](https://github.com/charmbracelet/vhs).
+Use Rust 1.88 or later with Clippy and rustfmt, [Task](https://taskfile.dev/installation/), Node.js 22.23.4 or later, for the npm launcher's tests and wyrd.foo's manifest validator, which the docs check downloads at the commit the announcement workflow pins, and the tools `task check` runs: [actionlint](https://github.com/rhysd/actionlint), [ShellCheck](https://github.com/koalaman/shellcheck), [yq](https://github.com/mikefarah/yq), [uv](https://docs.astral.sh/uv/getting-started/installation/), which runs the rumdl and ryl versions pinned in `Taskfile.yml`, [ripgrep](https://github.com/BurntSushi/ripgrep) built with PCRE2, [gifsicle](https://www.lcdf.org/gifsicle/), Python 3 and Git. Regenerating the docs demo with `task docs:demo` also needs [VHS](https://github.com/charmbracelet/vhs).
 
 ```sh
 git clone https://github.com/wyrd-company/intentional-cli.git
