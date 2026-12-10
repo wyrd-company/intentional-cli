@@ -59,12 +59,13 @@ fi
 # The announcement job's whole `uses` value, parsed as YAML: wyrd.foo's
 # publish-docs.yml at exactly one commit SHA or one vX.Y.Z tag.
 workflow="$root/.github/workflows/publish-wyrd-foo.yml"
-uses="$(yq -r '.jobs.announce.uses' "$workflow")"
-if [[ ! "$uses" =~ ^wyrd-company/wyrd\.foo/\.github/workflows/publish-docs\.yml@([0-9a-f]{40}|v[0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
-  echo "$workflow: jobs.announce.uses must be wyrd-company/wyrd.foo/.github/workflows/publish-docs.yml@ a 40-character commit SHA or a vX.Y.Z tag, not: $uses" >&2
+# yq does the match on the exact value: shell command substitution would strip
+# trailing newlines, such as the one a folded (>) scalar ends with.
+pin="$(yq -r '.jobs.announce.uses | select(tag == "!!str" and test("^wyrd-company/wyrd\\.foo/\\.github/workflows/publish-docs\\.yml@([0-9a-f]{40}|v[0-9]+\\.[0-9]+\\.[0-9]+)$")) | sub("^[^@]*@"; "")' "$workflow")"
+if [[ -z "$pin" ]]; then
+  echo "$workflow: jobs.announce.uses must be wyrd-company/wyrd.foo/.github/workflows/publish-docs.yml@ a 40-character commit SHA or a vX.Y.Z tag, not: $(yq -o=json '.jobs.announce.uses' "$workflow")" >&2
   exit 1
 fi
-pin="${BASH_REMATCH[1]}"
 cache="${INTENTIONAL_WYRD_FOO_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/intentional-cli/wyrd.foo}"
 validator="$cache/$pin"
 if [[ ! -f "$validator/.installed" ]]; then
