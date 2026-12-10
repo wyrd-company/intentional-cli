@@ -6,7 +6,10 @@
 # Run check-wyrd-foo-manifest.sh against each fixture in scripts/fixtures/wyrd-foo/.
 #
 # Each fixture is laid over a scratch copy of the files wyrd.foo's validator
-# reads (docs/user/, .intentional/, CHANGELOG.md, LICENSE). An empty
+# reads (docs/user/, .intentional/, CHANGELOG.md, LICENSE) and the
+# announcement workflow, then staged in a scratch Git index, which the folder
+# rule reads. A fixture's docs/user that is a symbolic link replaces the
+# folder. An empty
 # expected.txt means the check passes; otherwise the check fails and its
 # output holds expected.txt's line.
 
@@ -24,9 +27,16 @@ for fixture in "$fixtures"/*/; do
   mkdir -p "$repo/docs"
   cp -R "$root/docs/user" "$repo/docs/user"
   cp -R "$root/.intentional" "$root/CHANGELOG.md" "$root/LICENSE" "$repo/"
+  mkdir -p "$repo/.github/workflows"
+  cp "$root/.github/workflows/publish-wyrd-foo.yml" "$repo/.github/workflows/"
+  if [[ -L "$fixture/docs/user" ]]; then
+    rm -rf "$repo/docs/user"
+  fi
   # Lay the fixture over the copy; cp -a keeps symbolic links as links.
   cp -a "$fixture/." "$repo/"
   rm "$repo/expected.txt"
+  git -C "$repo" init -q
+  git -C "$repo" add -A
   expected="$(cat "$fixture/expected.txt")"
   if output="$(bash "$root/scripts/check-wyrd-foo-manifest.sh" "$repo" 2>&1)"; then
     status=pass

@@ -1,0 +1,1 @@
+docs/user is not a folder in Git (mode 120000)

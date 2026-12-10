@@ -1,1 +1,1 @@
-docs/user/guide.md is a symbolic link
+docs/user/guide.md is not a regular file in Git (mode 120000

@@ -8,10 +8,10 @@
 # docs/user/ may hold only docs.yml and regular image files under
 # docs/user/assets/: wyrd.foo's publisher reads the manifest from that path
 # alone, and the user docs live on intentional.foo. The manifest itself is
-# checked by wyrd.foo's own validator, at the commit publish-wyrd-foo.yml pins,
+# checked by wyrd.foo's own validator, at the ref publish-wyrd-foo.yml pins,
 # so this check accepts exactly what the release hook's publisher will.
 #
-# The validator is downloaded once per pinned commit into
+# The validator is downloaded once per pinned ref into
 # $INTENTIONAL_WYRD_FOO_CACHE (default ~/.cache/intentional-cli/wyrd.foo).
 # It needs Node.js 22.23.4 or later, npm and jq; npm runs the pnpm version
 # wyrd.foo pins. It reads no secrets and runs offline against ROOT.
@@ -20,27 +20,35 @@ set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 root="$(cd "${1:-$repo}" && pwd)"
-user="$root/docs/user"
 
 # --- The folder: docs.yml and image files, nothing else. ---------------------
+# Read Git's index, which is what a commit and so the publisher see, not the
+# filesystem: a symbolic link or submodule anywhere on the way to docs/user/,
+# at it or below it shows up as an entry with its own mode.
 problems=()
+manifest_found=false
 while IFS= read -r -d '' entry; do
-  relative="${entry#"$root/"}"
-  if [[ -L "$entry" ]]; then
-    problems+=("$relative is a symbolic link")
-  elif [[ -d "$entry" ]]; then
-    [[ "$relative" == docs/user || "$relative" == docs/user/assets || "$relative" == docs/user/assets/* ]] || problems+=("$relative is a folder outside docs/user/assets/")
-  elif [[ ! -f "$entry" ]]; then
-    problems+=("$relative is not a regular file")
-  elif [[ "$relative" == docs/user/docs.yml ]]; then
-    :
-  elif [[ "$relative" == docs/user/assets/* && "${relative,,}" =~ \.(svg|png|jpe?g|gif|webp|avif|ico)$ ]]; then
+  mode="${entry%% *}"
+  path="${entry#*$'\t'}"
+  case "$path" in
+    docs | docs/user | docs/user/assets)
+      problems+=("$path is not a folder in Git (mode $mode)")
+      continue
+      ;;
+    docs/user/*) ;;
+    *) continue ;;
+  esac
+  if [[ "$mode" != 100644 && "$mode" != 100755 ]]; then
+    problems+=("$path is not a regular file in Git (mode $mode; 120000 is a symbolic link, 160000 a submodule)")
+  elif [[ "$path" == docs/user/docs.yml ]]; then
+    manifest_found=true
+  elif [[ "$path" == docs/user/assets/* && "${path,,}" =~ \.(svg|png|jpe?g|gif|webp|avif|ico)$ ]]; then
     :
   else
-    problems+=("$relative is neither docs/user/docs.yml nor an image under docs/user/assets/")
+    problems+=("$path is neither docs/user/docs.yml nor an image under docs/user/assets/")
   fi
-done < <(find "$user" -mindepth 1 -print0)
-[[ -f "$user/docs.yml" && ! -L "$user/docs.yml" ]] || problems+=("docs/user/docs.yml is missing")
+done < <(git -C "$root" ls-files --stage -z -- docs)
+[[ "$manifest_found" == true ]] || problems+=("docs/user/docs.yml is not a regular file in Git's index")
 if (( ${#problems[@]} > 0 )); then
   printf 'docs/user/: %s\n' "${problems[@]}" >&2
   echo "docs/user/ holds only the wyrd.foo manifest and its images. User docs belong in wyrd-company/intentional.foo." >&2
