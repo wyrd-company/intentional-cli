@@ -41,7 +41,8 @@ Terms only the CLI uses are defined by its specifications:
 │   ├── technical-designs/        # How the CLI is built, and how its version follows its public surfaces
 │   ├── decisions/                # Decision records
 │   ├── policies/ and standards/  # Backward compatibility
-│   └── assets/                   # The logos and the demo the README shows; docs/demo.tape records the demo
+│   ├── assets/                   # The demo the README shows, recorded by docs/demo.tape
+│   └── user/                     # Only the wyrd.foo manifest, docs.yml, and the logos it lists, which the README also shows
 ├── scripts/release/              # The checks and helpers this repository's release chain runs
 ├── .intentional/                 # This repository's own release configuration, intents and Release Model
 └── .github/intentional/plan.json # The release chain plan, rendered from the template pinned in .toha.json
@@ -60,6 +61,7 @@ Terms only the CLI uses are defined by its specifications:
 
 - `release-model` names both [a technical design](docs/technical-designs/release-model.yml) and [a specification](docs/specifications/release-model.yml). Relationships to it here mean the technical design. The product term of the same name is never a bare-slug target.
 - The release system, the Intentional Release service and the release chain template, lives in [wyrd-company/intentional-release](https://github.com/wyrd-company/intentional-release).
+- `docs/user/` holds only `docs.yml` and the images it lists, because wyrd.foo's publisher reads its manifest from that path alone. It announces intentional on wyrd.foo as an external product: releases and changelog, linking out to intentional.foo. Never add a page there; `task docs:check` fails on any other file and on a full product's fields.
 - A change users can see needs a matching pull request in [wyrd-company/intentional.foo](https://github.com/wyrd-company/intentional.foo), under `docs/user/`, which holds all user documentation.
 - Every change an adopter can see needs a Change Intent under `.intentional/intents/`.
 - Each CLI release opens a pull request on intentional.foo with its release notes, changelog and the schemas in `docs/specifications/` (the `site` release hook, `publish-site.yml`). intentional.foo never replaces a published schema, so a schema change needs a new `$id`.

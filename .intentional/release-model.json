@@ -42,6 +42,14 @@
           "mode": "committed",
           "native_identity": "@wyrd-company/intentional",
           "workspace_file": "npm/package.json"
+        },
+        {
+          "adapter": "yaml",
+          "file": "/docs/user/docs.yml",
+          "generic": true,
+          "mode": "committed",
+          "pointer": "/products/intentional/version",
+          "workspace_file": "docs/user/docs.yml"
         }
       ],
       "release_record": "required",
