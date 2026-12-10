@@ -47,7 +47,7 @@ Terms only the CLI uses are defined by its specifications:
 └── .github/intentional/plan.json # The release chain plan, rendered from the template pinned in .toha.json
 ```
 
-- Checks: `task check` runs the continuous-integration checks locally; run it before handoff. [CONTRIBUTING.md](CONTRIBUTING.md) has setup, review and releasing.
+- Checks: `task check` is the local gate; run it before handoff. CI also runs the path tests on case-insensitive Windows and macOS filesystems. [CONTRIBUTING.md](CONTRIBUTING.md) has setup, review and releasing.
 - Run `task self-check` to check this repository with the binary built from this checkout. The ambient `intentional` on `PATH` is a released version and does not know unreleased configuration.
 - Product-level documents live in [wyrd-company/intentional](https://github.com/wyrd-company/intentional): the CLI concept, the jobs, the personas and the shared terms. Change them there, not here.
 - A relationship slug names a design document in `docs/`. A relationship to a document in another repository carries that document's URL as a line comment, as the product repository does; `task docs:check` fails on any other slug. The CLI concept is the one such target today:
