@@ -12,6 +12,8 @@ The artifact holds the release notes, the CLI's changelog, and the JSON schemas 
     schemas/<path>     each docs/specifications/*.schema.yml as JSON, at its $id path under https://intentional.foo/schemas/
 
 Usage:
+    OUT must not exist, or be an empty directory.
+
     build-site-artifact.py OUT --tag TAG   for a release: TAG is the CLI's version tag, and the date is the tag's tagger date in UTC
     build-site-artifact.py OUT --latest    for a dry run before any tag: the newest changelog section, dated by HEAD's commit
 
@@ -91,9 +93,10 @@ def main() -> int:
     if not VERSION.match(version):
         raise SystemExit(f"{version!r} is not a SemVer version without build metadata")
 
-    if args.out.exists():
-        shutil.rmtree(args.out)
-    args.out.mkdir(parents=True)
+    # Never clear a directory: OUT must be new or empty, so a wrong path cannot delete anything.
+    if args.out.exists() and (not args.out.is_dir() or any(args.out.iterdir())):
+        raise SystemExit(f"{args.out} exists and is not an empty directory; choose a new path")
+    args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "release-notes.md").write_text(changelog_section(changelog, version), "utf-8")
     shutil.copyfile(ROOT / "CHANGELOG.md", args.out / "CHANGELOG.md")
     placed = schemas(args.out)
