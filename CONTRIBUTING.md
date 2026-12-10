@@ -32,14 +32,14 @@ A change users can see, such as a new command, flag, configuration field or Acti
 
 ## Checking a change
 
-Run `task check` before pushing. It runs the same checks as pull request CI. Run `task --list` for the tasks it is made of, such as `task test`, `task lint` and `task docs:check`. To run one test, pass its name to Cargo:
+Run `task check` before pushing; it is the local gate. Pull request CI runs the Rust, npm launcher and release automation checks, and two more that `task check` does not: the workspace tests on the minimum supported Rust version, and `scripts/test-path-semantics.sh` on Windows and macOS with `INTENTIONAL_TEST_CASE_INSENSITIVE=1`, which asserts path behavior on case-insensitive filesystems. CI does not run `task docs:check` or the Markdown and YAML lint, so `task check` is where they run. Run `task --list` for the tasks it is made of, such as `task test`, `task lint` and `task docs:check`. To run one test, pass its name to Cargo:
 
 ```sh
 task check
 cargo test -p intentional-cli --test verify
 ```
 
-`task self-check` runs `intentional check` and `status` here with the binary built from this checkout. `task docs:check` validates the authored pages in `docs/user/`, including their Markdown, YAML, frontmatter and links. The generated `docs/user/CHANGELOG.md` is release data checked by release-plan and tag validation.
+`task self-check` runs `intentional check` and `status` here with the binary built from this checkout. `task docs:check` validates the authored pages in `docs/user/`, including their Markdown, YAML, frontmatter and links, and checks that every relationship in a design document names a document, as [AGENTS.md](AGENTS.md) describes. The generated `docs/user/CHANGELOG.md` is release data checked by release-plan and tag validation.
 
 ## Code review
 
