@@ -3,7 +3,7 @@
 [global]
 enable = ["MD013"]
 # Written by the release tooling, or test data compared byte for byte.
-exclude = ["CHANGELOG.md", "docs/user/CHANGELOG.md", "docs/specifications/fixtures/released-*/"]
+exclude = ["CHANGELOG.md", "docs/specifications/fixtures/released-*/"]
 
 [MD013]
 line-length = 0

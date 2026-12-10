@@ -4,7 +4,7 @@
 # are ryl's default preset otherwise, and agree with the formatter's style.
 
 # Changelogs written by the release tooling, test data compared byte for byte, and the schemas and command-line definition built into the binary.
-exclude = ["/CHANGELOG.md", "/docs/user/CHANGELOG.md", "/docs/specifications/fixtures/", "/docs/specifications/*.schema.yml", "/docs/specifications/*.spec.yml", "/crates/core/tests/fixtures/", "/scripts/fixtures/", "/scripts/release/fixtures/"]
+exclude = ["/CHANGELOG.md", "/docs/specifications/fixtures/", "/docs/specifications/*.schema.yml", "/docs/specifications/*.spec.yml", "/crates/core/tests/fixtures/", "/scripts/fixtures/", "/scripts/release/fixtures/"]
 
 [files]
 yaml = ["*.yaml", "*.yml"]

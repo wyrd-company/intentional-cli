@@ -4,7 +4,7 @@
 #   implements: intent-driven-polyglot-release
 # ---
 
-Output docs/user/assets/demo.gif
+Output docs/assets/demo.gif
 
 Require bash
 Require git

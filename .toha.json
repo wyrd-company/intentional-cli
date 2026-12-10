@@ -11,12 +11,10 @@
           "intentional-core",
           "intentional-cli"
         ],
-        "crates_io_unit": "intentional",
         "github_action_from_release": true,
         "github_action_smoke_inputs": [
           "command=check"
         ],
-        "github_action_unit": "intentional",
         "github_release_builds": [
           "x86_64-unknown-linux-gnu ubuntu-latest",
           "aarch64-unknown-linux-gnu ubuntu-latest ubuntu-24.04-arm",
@@ -25,15 +23,11 @@
         ],
         "github_release_recipe": "./.github/actions/build-release",
         "github_release_smoke_recipe": "./.github/actions/smoke-release",
-        "github_release_unit": "intentional",
         "homebrew_formula": "Formula/intentional.rb",
         "homebrew_formula_recipe": "./.github/actions/homebrew-formula",
         "homebrew_from_release": true,
         "homebrew_tap": "wyrd-company/homebrew-tools",
-        "homebrew_unit": "intentional",
         "hooks": [
-          "docs publish-docs.yml intentional-docs follows=github-release secrets=WYRD_TOOLS_DOCS_PUBLISHER_APP_ID,WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY",
-          "product-page publish-docs.yml intentional follows=github-release secrets=WYRD_TOOLS_DOCS_PUBLISHER_APP_ID,WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY",
           "release-attestations verify-release-assets.yml intentional follows=github-release permissions=contents:read,attestations:read",
           "template-pin update-template-pin.yml intentional follows=github-release,crates-io,npm,homebrew,github-action-major-tag permissions=contents:read,attestations:read"
         ],
@@ -43,7 +37,6 @@
           "@wyrd-company/intentional"
         ],
         "npm_stand_in": false,
-        "npm_unit": "intentional",
         "reaches_accounts": false,
         "reaches_pipelines": true,
         "reaches_users": true,
@@ -91,14 +84,6 @@
                   "mode": "committed",
                   "native_identity": "@wyrd-company/intentional",
                   "workspace_file": "npm/package.json"
-                },
-                {
-                  "adapter": "yaml",
-                  "file": "/docs/user/docs.yml",
-                  "generic": true,
-                  "mode": "committed",
-                  "pointer": "/products/intentional/version",
-                  "workspace_file": "docs/user/docs.yml"
                 }
               ],
               "release_record": "required",
@@ -108,34 +93,6 @@
                   "role": "primary",
                   "tag_after": [],
                   "template": "{version}"
-                }
-              }
-            },
-            "intentional-docs": {
-              "changelog": "docs/user/CHANGELOG.md",
-              "depends_on": [
-                "intentional"
-              ],
-              "disposition": "managed",
-              "ecosystems": [],
-              "path": "docs/user",
-              "projections": [
-                {
-                  "adapter": "yaml",
-                  "file": "/docs/user/docs.yml",
-                  "generic": true,
-                  "mode": "committed",
-                  "pointer": "/products/intentional/docs-version",
-                  "workspace_file": "docs/user/docs.yml"
-                }
-              ],
-              "release_record": "required",
-              "sources": [],
-              "tags": {
-                "primary": {
-                  "role": "primary",
-                  "tag_after": [],
-                  "template": "{id}@{version}"
                 }
               }
             }
@@ -262,7 +219,7 @@
           "origin": "toha"
         },
         ".github/intentional/plan.json": {
-          "blob": "9368953c9754f276ad3f9f22f16dd6b38e0da6f4",
+          "blob": "1d35b2eb6788bd24f10d26d28112444415136aa3",
           "mode": "100644",
           "origin": "toha"
         },
@@ -298,16 +255,6 @@
         },
         ".github/workflows/release.yml": {
           "blob": "188246625b96828f163a1abc18d994919199312f",
-          "mode": "100644",
-          "origin": "toha"
-        },
-        ".github/workflows/run-docs.yml": {
-          "blob": "b950e8be26cdd5aaa0a4c6f28d755cebe323d03b",
-          "mode": "100644",
-          "origin": "toha"
-        },
-        ".github/workflows/run-product-page.yml": {
-          "blob": "553a9bc312d08cf3fd2a0ed0d77f1126e720c655",
           "mode": "100644",
           "origin": "toha"
         },

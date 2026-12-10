@@ -1,5 +1,5 @@
 ---
-intentional-docs: patch
+intentional: patch
 ---
 
-Document the C compiler requirement for Cargo builds on DragonFly BSD.
+Cargo builds on DragonFly BSD now require a C compiler, for `walkdir`.

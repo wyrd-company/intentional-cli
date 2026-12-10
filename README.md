@@ -5,8 +5,8 @@ relationships:
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/user/assets/logo-dark.svg">
-    <img src="docs/user/assets/logo.svg" alt="intentional logo" width="160">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
+    <img src="docs/assets/logo.svg" alt="intentional logo" width="160">
   </picture>
 </p>
 
@@ -16,7 +16,7 @@ relationships:
 
 The tool supports npm, Cargo, Pub, PEP 621 Python projects, MSBuild projects, Go modules, Dev Container Features and Templates, and arbitrary JSON, TOML, and YAML version fields. It writes release state in the working tree and creates annotated tags.
 
-![intentional writing the Release Model, recording a Change Intent and previewing the next release](docs/user/assets/demo.gif)
+![intentional writing the Release Model, recording a Change Intent and previewing the next release](docs/assets/demo.gif)
 
 ## Install
 

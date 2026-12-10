@@ -103,12 +103,11 @@ tasks:
     deps: [build]
     cmds:
       - vhs docs/demo.tape
-      - gifsicle --batch --optimize=3 --colors 256 docs/user/assets/demo.gif
+      - gifsicle --batch --optimize=3 --colors 256 docs/assets/demo.gif
 
   docs:check:
-    desc: Validate the docs metadata the release chain publishes, the generated demo, and design document relationships
+    desc: Validate the README demo and design document relationships, and keep user docs out of this repository
     cmds:
-      - "{{.RYL}} check docs/user/docs.yml .github/workflows/publish-docs.yml Taskfile.yml"
       - bash scripts/check-docs.sh
       - "{{.PYTHON}} scripts/check-relationships.py --self-test"
       - "{{.PYTHON}} scripts/check-relationships.py"

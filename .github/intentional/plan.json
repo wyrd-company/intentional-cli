@@ -53,18 +53,6 @@
     }
   },
   "hooks": {
-    "docs": {
-      "release_unit": "intentional-docs",
-      "follows": [
-        "github-release"
-      ]
-    },
-    "product-page": {
-      "release_unit": "intentional",
-      "follows": [
-        "github-release"
-      ]
-    },
     "release-attestations": {
       "release_unit": "intentional",
       "follows": [
@@ -101,8 +89,6 @@
     "published:npm": "publish-npm.yml",
     "published:homebrew": "publish-homebrew.yml",
     "published:github-action-major-tag": "publish-github-action-major-tag.yml",
-    "ran:docs": "run-docs.yml",
-    "ran:product-page": "run-product-page.yml",
     "ran:release-attestations": "run-release-attestations.yml",
     "ran:template-pin": "run-template-pin.yml"
   }

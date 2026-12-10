@@ -41,7 +41,7 @@ Terms only the CLI uses are defined by its specifications:
 │   ├── technical-designs/        # How the CLI is built, and how its version follows its public surfaces
 │   ├── decisions/                # Decision records
 │   ├── policies/ and standards/  # Backward compatibility
-│   └── user/                     # Only what the release chain still publishes: docs.yml, its assets and the docs CHANGELOG.md; the pages are on intentional.foo
+│   └── assets/                   # The logos and the demo the README shows; docs/demo.tape records the demo
 ├── scripts/release/              # The checks and helpers this repository's release chain runs
 ├── .intentional/                 # This repository's own release configuration, intents and Release Model
 └── .github/intentional/plan.json # The release chain plan, rendered from the template pinned in .toha.json
@@ -63,7 +63,7 @@ Terms only the CLI uses are defined by its specifications:
 - A change users can see needs a matching pull request in [wyrd-company/intentional.foo](https://github.com/wyrd-company/intentional.foo), under `docs/user/`, which holds all user documentation.
 - Every change an adopter can see needs a Change Intent under `.intentional/intents/`.
 - `docs/` is the source of truth for behavior not yet implemented. Write design and specification documents as present-tense statements of what the CLI is.
-- Do not hand-edit `.intentional/release-model.json`, Release Plans, `CHANGELOG.md`, `docs/user/CHANGELOG.md` or `Cargo.lock`. Change their source or run the command that owns them.
+- Do not hand-edit `.intentional/release-model.json`, Release Plans, `CHANGELOG.md` or `Cargo.lock`. Change their source or run the command that owns them.
 
 ## Code review
 
