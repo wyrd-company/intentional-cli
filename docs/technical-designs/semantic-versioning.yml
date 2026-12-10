@@ -1,6 +1,6 @@
 $schema: https://refinery.systems/ontology/technical-design
 relationships:
-  realizes: intentional
+  realizes: intentional-cli
   related-to:
     - intent-and-versioning
     - release-model

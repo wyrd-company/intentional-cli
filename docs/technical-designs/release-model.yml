@@ -1,7 +1,7 @@
 $schema: https://refinery.systems/ontology/technical-design
 relationships:
   part-of: intent-driven-polyglot-release
-  realizes: intentional
+  realizes: intentional-cli
   related-to:
     - repository-initialization
     - release-planning-and-records

@@ -1,7 +1,7 @@
 $schema: https://refinery.systems/ontology/technical-design
 relationships:
   part-of: intent-driven-polyglot-release
-  realizes: intentional
+  realizes: intentional-cli
 objective: >-
   Compute one deterministic semantic version and changelog for each releasing
   Release Unit from annotated tag authority, pending Change Intents, dependency

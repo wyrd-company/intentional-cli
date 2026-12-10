@@ -1,6 +1,6 @@
 $schema: https://refinery.systems/ontology/technical-design
 relationships:
-  realizes: intentional
+  realizes: intentional-cli
 objective: >-
   Define Intentional as one coherent release protocol that turns change intent
   into authoritative versions and annotated tag records, and that exposes the
