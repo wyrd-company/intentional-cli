@@ -45,6 +45,14 @@ npx --yes @wyrd-company/intentional --version
 
 The npm package downloads the matching binary from an immutable, attested [GitHub Release](https://github.com/wyrd-company/intentional-cli/releases) and verifies its checksum before installation. It supports Linux x64 and arm64, macOS arm64, and Windows x64. GitHub Releases also publish those archives and `SHA256SUMS` for direct installation. Other platforms can build from source with `cargo install --path crates/cli --locked`.
 
+In a GitHub Actions workflow, use the Action at a release tag. It installs `intentional` on Linux x64 and arm64 runners and runs one of its commands, `check` by default:
+
+```yaml
+- uses: wyrd-company/intentional-cli@<release-tag>
+  with:
+    command: check
+```
+
 The minimum supported Rust version is 1.88. The library crate is `intentional-core`; the binary package is `intentional-cli` and installs the `intentional` executable.
 
 ## Get started
@@ -54,7 +62,7 @@ Run `intentional init` in a Git repository. Resolve the generated candidates, re
 - [Initialization](https://wyrd.foo/docs/intentional/initialization): candidate resolution examples, already released repositories, Go baselines, and Changesets adoption.
 - [Usage](https://wyrd.foo/docs/intentional/usage): intents, graduation to 1.0.0, release plans, tags, build versions, and prerelease channels.
 - [Configuration](https://wyrd.foo/docs/intentional/config): release units, projections, tag templates, version interpretation, the `contract-1` upgrade, dependency propagation, and release groups.
-- [Installation](https://wyrd.foo/docs/intentional/install): platforms, binary verification, and GitHub Actions.
+- [Installation](https://wyrd.foo/docs/intentional/install): platforms, binary verification, and the GitHub Action's inputs.
 - [Overview](https://wyrd.foo/docs/intentional/overview): the release model and supported ecosystems.
 
 Print the complete agent workflow guide embedded in your installed version:
