@@ -14,7 +14,7 @@ Use [GitHub Issues](https://github.com/wyrd-company/intentional-cli/issues) to r
 
 ## Setting up
 
-Use Rust 1.88 or later with Clippy and rustfmt, [Task](https://taskfile.dev/installation/), Node.js 18 or later for the npm launcher's tests, and the tools `task check` runs: [actionlint](https://github.com/rhysd/actionlint), [ShellCheck](https://github.com/koalaman/shellcheck), [yq](https://github.com/mikefarah/yq), [ryl](https://github.com/owenlamont/ryl), [rumdl](https://rumdl.dev), [ripgrep](https://github.com/BurntSushi/ripgrep), [gifsicle](https://www.lcdf.org/gifsicle/), Python 3 and Git. Regenerating the docs demo with `task docs:demo` also needs [VHS](https://github.com/charmbracelet/vhs).
+Use Rust 1.88 or later with Clippy and rustfmt, [Task](https://taskfile.dev/installation/), Node.js 18 or later for the npm launcher's tests, and the tools `task check` runs: [actionlint](https://github.com/rhysd/actionlint), [ShellCheck](https://github.com/koalaman/shellcheck), [yq](https://github.com/mikefarah/yq), [uv](https://docs.astral.sh/uv/getting-started/installation/), which runs the rumdl and ryl versions pinned in `Taskfile.yml`, [ripgrep](https://github.com/BurntSushi/ripgrep) built with PCRE2, [gifsicle](https://www.lcdf.org/gifsicle/), Python 3 and Git. Regenerating the docs demo with `task docs:demo` also needs [VHS](https://github.com/charmbracelet/vhs).
 
 ```sh
 git clone https://github.com/wyrd-company/intentional-cli.git
@@ -32,7 +32,7 @@ A change users can see, such as a new command, flag, configuration field or Acti
 
 ## Checking a change
 
-Run `task check` before pushing; it is the local gate. Pull request CI runs the Rust, npm launcher and release automation checks, and two more that `task check` does not: the workspace tests on the minimum supported Rust version, and `scripts/test-path-semantics.sh` on Windows and macOS with `INTENTIONAL_TEST_CASE_INSENSITIVE=1`, which asserts path behavior on case-insensitive filesystems. CI does not run `task docs:check` or the Markdown and YAML lint, so `task check` is where they run. Run `task --list` for the tasks it is made of, such as `task test`, `task lint` and `task docs:check`. To run one test, pass its name to Cargo:
+Run `task check` before pushing; it is the local gate. Pull request CI runs `task docs:check`, `task lint`, the Rust and npm launcher tests and the release automation tests, and two checks that `task check` does not: the workspace tests on the minimum supported Rust version, and `scripts/test-path-semantics.sh` on Windows and macOS with `INTENTIONAL_TEST_CASE_INSENSITIVE=1`, which asserts path behavior on case-insensitive filesystems. Run `task --list` for the tasks it is made of, such as `task test`, `task lint` and `task docs:check`. To run one test, pass its name to Cargo:
 
 ```sh
 task check
