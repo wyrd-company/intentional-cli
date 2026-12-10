@@ -385,7 +385,7 @@ commands:
           - --plan
         kind: option
         description: >-
-          Digest-bound Release Plan to verify before creating Release tags. Without it, tag recovers the applied Release from the working tree and plans its tags locally.
+          Digest-bound Release Plan to verify before creating Release tags. Without either `--plan` or `--baseline`, tag recovers the applied Release from the working tree and plans its tags locally; `--baseline` establishes baseline tags from projections instead.
         required: false
         repeatable: false
         conflicts-with:
