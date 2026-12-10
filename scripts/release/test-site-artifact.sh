@@ -48,6 +48,18 @@ while IFS= read -r -d '' schema; do
 done < <(find "$out/schemas" -type f -print0)
 (( count >= 5 )) || { echo "expected at least five schemas, found $count" >&2; exit 1; }
 
+occupied="$work/occupied"
+mkdir -p "$occupied"
+echo keep >"$occupied/unrelated.txt"
+if python3 -I "$repo/scripts/release/build-site-artifact.py" "$occupied" --tag "$version" >/dev/null 2>&1; then
+  echo "an output directory holding other files must be refused" >&2
+  exit 1
+fi
+[[ "$(cat "$occupied/unrelated.txt")" == keep ]] || { echo "the refused build touched an unrelated file" >&2; exit 1; }
+mkdir "$work/empty"
+python3 -I "$repo/scripts/release/build-site-artifact.py" "$work/empty" --tag "$version" >/dev/null
+test -s "$work/empty/release-notes.md"
+
 if python3 -I "$repo/scripts/release/build-site-artifact.py" "$work/refused" --tag lightweight >/dev/null 2>&1; then
   echo "a lightweight tag must be refused" >&2
   exit 1
