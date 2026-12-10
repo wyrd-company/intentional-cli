@@ -41,7 +41,7 @@ Terms only the CLI uses are defined by its specifications:
 │   ├── technical-designs/        # How the CLI is built, and how its version follows its public surfaces
 │   ├── decisions/                # Decision records
 │   ├── policies/ and standards/  # Backward compatibility
-│   └── user/                     # Published user docs; moving to wyrd-company/intentional.foo
+│   └── user/                     # Only what the release chain still publishes: docs.yml, its assets and the docs CHANGELOG.md; the pages are on intentional.foo
 ├── scripts/release/              # The checks and helpers this repository's release chain runs
 ├── .intentional/                 # This repository's own release configuration, intents and Release Model
 └── .github/intentional/plan.json # The release chain plan, rendered from the template pinned in .toha.json

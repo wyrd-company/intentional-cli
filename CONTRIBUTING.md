@@ -39,7 +39,7 @@ task check
 cargo test -p intentional-cli --test verify
 ```
 
-`task self-check` runs `intentional check` and `status` here with the binary built from this checkout. `task docs:check` validates the authored pages in `docs/user/`, including their Markdown, YAML, frontmatter and links, and checks that every relationship in a design document names a document, as [AGENTS.md](AGENTS.md) describes. The generated `docs/user/CHANGELOG.md` is release data checked by release-plan and tag validation.
+`task self-check` runs `intentional check` and `status` here with the binary built from this checkout. `task docs:check` validates `docs/user/docs.yml` and its assets, which the release chain publishes, and the docs demo, fails if a user docs page is added back to `docs/user/`, and checks that every relationship in a design document names a document, as [AGENTS.md](AGENTS.md) describes. The generated `docs/user/CHANGELOG.md` is release data checked by release-plan and tag validation.
 
 ## Code review
 
