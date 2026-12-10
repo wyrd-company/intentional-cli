@@ -47,13 +47,18 @@ npx --yes @wyrd-company/intentional --version
 
 The npm package downloads the matching binary from an immutable, attested [GitHub Release](https://github.com/wyrd-company/intentional-cli/releases) and verifies its checksum before installation. It supports Linux x64 and arm64, macOS arm64, and Windows x64. GitHub Releases also publish those archives and `SHA256SUMS` for direct installation. Other platforms can build from source with `cargo install --path crates/cli --locked`.
 
-In a GitHub Actions workflow, use the Action at a release tag. It installs `intentional` on Linux x64 and arm64 runners and runs one of its commands, `check` by default:
+In a GitHub Actions workflow, check out the repository with its tags, then run the Action. It installs `intentional` on Linux x64 and arm64 runners and runs one of its commands, `check` by default, in a repository `intentional init` has set up:
 
 ```yaml
-- uses: wyrd-company/intentional-cli@<release-tag>
+- uses: actions/checkout@v7
+  with:
+    fetch-depth: 0
+- uses: wyrd-company/intentional@0.6.1
   with:
     command: check
 ```
+
+Releases up to `0.6.1` are [tagged in wyrd-company/intentional](https://github.com/wyrd-company/intentional/tags), as above. For a later release, use `wyrd-company/intentional-cli@<release-tag>` with a tag from [this repository's releases](https://github.com/wyrd-company/intentional-cli/releases).
 
 The minimum supported Rust version is 1.88. The library crate is `intentional-core`; the binary package is `intentional-cli` and installs the `intentional` executable.
 
