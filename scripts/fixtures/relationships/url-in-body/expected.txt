@@ -1,0 +1,1 @@
+AGENTS.md: references intentional-cli: no document in docs/ has this slug, and no URL comment on this value names it

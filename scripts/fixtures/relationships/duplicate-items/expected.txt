@@ -1,0 +1,1 @@
+AGENTS.md: references intentional-cli: listed more than once

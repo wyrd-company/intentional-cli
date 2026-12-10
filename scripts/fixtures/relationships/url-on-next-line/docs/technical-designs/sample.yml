@@ -1,0 +1,6 @@
+$schema: https://refinery.systems/ontology/technical-design
+relationships:
+  references:
+    - intentional-cli
+    # https://github.com/wyrd-company/intentional/blob/main/concepts/intentional-cli.yml
+objective: A standalone comment below a value is not that value's comment.
