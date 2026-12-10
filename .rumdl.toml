@@ -1,0 +1,11 @@
+# Prose is never hard-wrapped: each paragraph, list item and block quote is one
+# line, and editors wrap it for the reader. `rumdl fmt` joins wrapped lines.
+[global]
+enable = ["MD013"]
+# Written by the release tooling, or test data compared byte for byte.
+exclude = ["CHANGELOG.md", "docs/user/CHANGELOG.md", "docs/specifications/fixtures/released-*/"]
+
+[MD013]
+line-length = 0
+reflow = true
+reflow-mode = "normalize"
