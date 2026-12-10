@@ -7,10 +7,6 @@ purpose:
   - Keep durable release claims useful for the lifetime of their records.
   - Prevent Intentional upgrades from silently stranding repository state.
   - Make compatibility impact and active support boundaries predictable.
-relationships:
-  implements:
-    - semantic-transparency
-    - verifiable-by-design
 scope:
   - Intentional public contract surfaces published by version 0.2.0 or later.
   - >-

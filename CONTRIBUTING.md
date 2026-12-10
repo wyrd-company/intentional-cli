@@ -47,7 +47,7 @@ Reviewers use [the semantic versioning design](docs/technical-designs/semantic-v
 
 Classify required or incompatible config changes as major. Classify an optional capability as minor only when existing users must select it and omission preserves their behavior. Classify a correction within the existing contract as patch. Correct an understated Change Intent before acceptance.
 
-Backward compatibility is a separate acceptance gate. Review against [the backward compatibility policy](docs/policies/backward-compatibility.yml) and [standard](docs/standards/backward-compatibility.yml). A SemVer major identifies impact; it does not permit breaking the CLI's permanent compatibility promises.
+Backward compatibility is a separate acceptance gate. Review against [the backward compatibility policy](docs/policies/pol-backward-compatibility.yml) and [standard](docs/standards/std-backward-compatibility.yml). A SemVer major identifies impact; it does not permit breaking the CLI's permanent compatibility promises.
 
 ## Public types in `intentional-core`
 
