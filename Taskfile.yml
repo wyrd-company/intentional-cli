@@ -22,9 +22,12 @@ tasks:
       - cargo run --quiet -p intentional-cli -- status
 
   lint:
-    desc: Run Clippy with warnings denied
+    desc: Run Clippy with warnings denied, and check the Markdown and YAML of the root documents and docs/ and their formatting
     cmds:
       - cargo clippy --workspace --all-targets -- -D warnings
+      - rumdl check README.md CONTRIBUTING.md AGENTS.md docs
+      - ryl check README.md CONTRIBUTING.md AGENTS.md docs
+      - ryl format --check README.md CONTRIBUTING.md AGENTS.md docs
 
   fmt:
     desc: Format all Rust code
