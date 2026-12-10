@@ -4,10 +4,12 @@
 # ---
 version: "3"
 
-# Pinned Markdown and YAML tools, run the same way here and in CI.
+# Pinned tools, run the same way here and in CI.
 vars:
   RUMDL: uvx --no-build --exclude-newer '3 days' --from rumdl==0.3.11 rumdl
   RYL: uvx --no-build --exclude-newer '3 days' --from ryl==0.30.0 ryl
+  # ruamel.yaml keeps YAML comments, which the relationship check reads.
+  PYTHON: uv run --no-project --no-build --exclude-newer '3 days' --with ruamel.yaml==0.19.1 python -I
 
 tasks:
   build:
@@ -110,5 +112,5 @@ tasks:
       - "{{.RYL}} check docs/user/docs.yml .github/workflows/publish-docs.yml Taskfile.yml"
       - "{{.RYL}} check --markdown docs/user"
       - bash scripts/check-docs.sh
-      - python3 -I scripts/check-relationships.py
-      - bash scripts/test-check-relationships.sh
+      - "{{.PYTHON}} scripts/check-relationships.py --self-test"
+      - "{{.PYTHON}} scripts/check-relationships.py"

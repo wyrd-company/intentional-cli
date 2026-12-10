@@ -1,0 +1,4 @@
+$schema: https://refinery.systems/ontology/technical-design
+relationships:  # Shared product documents
+  realizes: intentional-cli  # https://github.com/wyrd-company/intentional/blob/main/concepts/intentional-cli.yml
+objective: A comment on the relationships key does not hide the value's own URL.

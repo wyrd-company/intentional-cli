@@ -1,0 +1,1 @@
+docs/technical-designs/sample.yml: related-to intentional-cli: no document in docs/ has this slug, and no URL comment on this value names it
