@@ -6,48 +6,60 @@ relationships:
     - std-backward-compatibility
 ---
 
-# Contributing to Intentional
+# Contributing to intentional-cli
 
-Start with an issue or discussion for changes that alter Intentional's public
-release model. Keep implementation, schemas, examples, and user documentation
-in agreement. Run `task check` before requesting review.
+## Reporting an issue
 
-Every adopter-visible change needs a Change Intent under
-`.intentional/intents/`. Its bump states the highest Semantic Versioning
-(SemVer) impact across the complete change, not only the code file being edited.
+Use [GitHub Issues](https://github.com/wyrd-company/intentional-cli/issues) to report a bug in the CLI or its Action, or to propose a change. For a bug, include the `intentional --version` output, the command you ran, and what you expected to happen. Open an issue before changing the CLI's public release model, such as its configuration, Change Intent format, Release Model or tag records, so the change is agreed before it is built.
 
-## Checks
+## Setting up
 
-```console
+Use Rust 1.88 or later with Clippy and rustfmt, [Task](https://taskfile.dev/installation/), Node.js 18 or later for the npm launcher's tests, and the tools `task check` runs: [actionlint](https://github.com/rhysd/actionlint), [ShellCheck](https://github.com/koalaman/shellcheck), [yq](https://github.com/mikefarah/yq), [ryl](https://github.com/owenlamont/ryl), [rumdl](https://rumdl.dev), [ripgrep](https://github.com/BurntSushi/ripgrep), [gifsicle](https://www.lcdf.org/gifsicle/), Python 3 and Git. Regenerating the docs demo with `task docs:demo` also needs [VHS](https://github.com/charmbracelet/vhs).
+
+```sh
+git clone https://github.com/wyrd-company/intentional-cli.git
+cd intentional-cli
 task build
-task fmt-check
-task lint
-task test
-task ci
 ```
 
-`task docs:check` validates authored pages in `docs/user/`, including their Markdown, YAML, frontmatter, and links. The generated `docs/user/CHANGELOG.md` is release data checked by release-plan and tag validation.
+## Making a change
+
+Create a branch from the branch your pull request will target and use [Conventional Commits](https://www.conventionalcommits.org/). In the pull request, describe the change, link the issue it serves and include the checks you ran. Keep the implementation, schemas, examples and documentation in agreement.
+
+Every change an adopter can see needs a Change Intent under `.intentional/intents/`. Its bump states the highest Semantic Versioning (SemVer) impact across the complete change, not only the file being edited.
+
+A change users can see, such as a new command, flag, configuration field or Action input, also needs a pull request to the user documentation in [wyrd-company/intentional.foo](https://github.com/wyrd-company/intentional.foo), under `docs/user/`. Product-level documents, such as the CLI concept, the jobs, the personas and the terms shared with Intentional Release, live in [wyrd-company/intentional](https://github.com/wyrd-company/intentional); change them there.
+
+## Checking a change
+
+Run `task check` before pushing. It runs the same checks as pull request CI. Run `task --list` for the tasks it is made of, such as `task test`, `task lint` and `task docs:check`. To run one test, pass its name to Cargo:
+
+```sh
+task check
+cargo test -p intentional-cli --test verify
+```
+
+`task self-check` runs `intentional check` and `status` here with the binary built from this checkout. `task docs:check` validates the authored pages in `docs/user/`, including their Markdown, YAML, frontmatter and links. The generated `docs/user/CHANGELOG.md` is release data checked by release-plan and tag validation.
 
 ## Code review
 
-Reviewers use `docs/technical-designs/semantic-versioning.yml` to evaluate the
-command-line interface, GitHub Action inputs and outputs, published crate
-application programming interface (API), configuration, Change Intent format,
-the Release Model, durable records, and verification behavior.
+Reviewers use [the semantic versioning design](docs/technical-designs/semantic-versioning.yml) to evaluate the command line, the Action's inputs and outputs, the published crate application programming interface (API), configuration, the Change Intent format, the Release Model, durable records, and verification behavior.
 
-Classify required or incompatible config changes as major. Classify an optional
-capability as minor only when existing users must select it and omission
-preserves their behavior. Classify a correction within the existing contract as
-patch. Correct an understated Change Intent before acceptance.
+Classify required or incompatible config changes as major. Classify an optional capability as minor only when existing users must select it and omission preserves their behavior. Classify a correction within the existing contract as patch. Correct an understated Change Intent before acceptance.
 
-Backward compatibility is a separate acceptance gate. Review against
-`docs/policies/backward-compatibility.yml` and
-`docs/standards/backward-compatibility.yml`. A SemVer major identifies impact;
-it does not permit breaking Intentional's permanent compatibility promises.
+Backward compatibility is a separate acceptance gate. Review against [the backward compatibility policy](docs/policies/backward-compatibility.yml) and [standard](docs/standards/backward-compatibility.yml). A SemVer major identifies impact; it does not permit breaking the CLI's permanent compatibility promises.
 
-## Releasing Intentional
+## Public types in `intentional-core`
 
-Intentional uses the [Tracked release chain][release-chain]. A successful CI run on the default branch lets [the version workflow](.github/workflows/version.yml) apply pending Change Intents, update the workspace lockfile, and push the version commit and its annotated tags. Follow the Intentional Release check on the tagged commit to see which steps are running or waiting.
+Close each new public struct or enum with `#[non_exhaustive]`, so that an added member is a minor change. A test enforces this and holds the list of types that are open on purpose; see [its README](crates/core/tests/closed_public_types/README.md).
+
+## Published schemas
+
+The Release Workspace, Release Plan, Tag Record, and Release Model schemas in `docs/specifications/` are part of the binary: `crates/core/build.rs` embeds them, and the links in `crates/core/schemas/` carry the same bytes into the packaged crate. Editing a schema changes what the CLI accepts and writes, so it follows the published schema stability rule in [the semantic versioning design](docs/technical-designs/semantic-versioning.yml).
+
+## Releasing the CLI
+
+This repository releases the CLI, its Action and its docs with the [Tracked release chain][release-chain] from [wyrd-company/intentional-release](https://github.com/wyrd-company/intentional-release), which documents the chain and the Intentional Release service. A successful CI run on the default branch lets [the version workflow](.github/workflows/version.yml) apply pending Change Intents, update the workspace lockfile, and push the version commit and its annotated tags. Follow the Intentional Release check on the tagged commit to see which steps are running or waiting.
 
 The chain builds the native archives once and stages them with the crates, npm tarball, and Homebrew formula. It smoke tests the staged files before publishing. The npm smoke tests set `INTENTIONAL_RELEASE_FILES` so the packed launcher installs from the staged archives. An ordinary npm install downloads the matching version from GitHub Releases. The Action smoke test uses the staged binary on `PATH`, and the chain updates the floating Action tag for stable CLI releases.
 
@@ -70,18 +82,3 @@ A failed pin hook leaves the Intentional release incomplete after publication. R
 The [release chain plan](.github/intentional/plan.json) and the generated workflows come from the answers in `.toha.json`, which pins the template to a commit. To move to a newer template, name the new ref explicitly when you update or re-answer the [Toha template][release-chain], then commit the rendered files.
 
 [release-chain]: https://github.com/wyrd-company/intentional-release#adopting-the-release-chain-template
-
-## Public types in `intentional-core`
-
-Close each new public struct or enum with `#[non_exhaustive]`, so that an added
-member is a minor change. A test enforces this and holds the list of types that
-are open on purpose; see `crates/core/tests/closed_public_types/README.md`.
-
-## Published schemas
-
-The Release Workspace, Release Plan, Tag Record, and Release Model schemas in
-`docs/specifications/` are part of the binary: `crates/core/build.rs` embeds
-them, and the links in `crates/core/schemas/` carry the same bytes into the
-packaged crate. Editing a schema changes what Intentional accepts and writes, so
-it follows the published schema stability rule in
-`docs/technical-designs/semantic-versioning.yml`.
