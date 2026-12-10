@@ -1,0 +1,2 @@
+docs/technical-designs/sample.yml: references: names no document; remove the relationship or list its documents
+docs/technical-designs/sample.yml: related-to: names no document; remove the relationship or list its documents
