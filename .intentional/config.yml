@@ -17,6 +17,11 @@ release-units:
       - adapter: npm
         file: npm/package.json
         mode: committed
+      # wyrd.foo announces each release with this version.
+      - adapter: yaml
+        file: /docs/user/docs.yml
+        pointer: /products/intentional/version
+        mode: committed
     tags:
       primary:
         role: primary
