@@ -95,6 +95,36 @@ jobs:
         env:
           INTENTIONAL_TEST_CASE_INSENSITIVE: "1"
 
+  windows-archive:
+    name: Windows release archive
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca  # stable
+      # Package the binary as the release build does, then run the release's
+      # own smoke action on it, so the zip extraction it uses runs on the
+      # runner image the release smoke test uses.
+      - name: Build and package the Windows archive
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --locked --bin intentional
+          files="$RUNNER_TEMP/windows-archive"
+          mkdir -p "$files"
+          python scripts/release/package-archive.py --artifact intentional-windows-x86_64 --binary target/debug/intentional.exe --format zip --output "$files/intentional-windows-x86_64.zip"
+          version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "intentional-cli") | .version')"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+      - name: Smoke test the archive with the release's smoke action
+        uses: ./.github/actions/smoke-release
+        with:
+          target: x86_64-pc-windows-msvc
+          version: ${{ steps.package.outputs.version }}
+          files-directory: ${{ steps.package.outputs.files }}
+
   npm-launcher:
     name: npm launcher (${{ matrix.os }}, Node ${{ matrix.node }})
     runs-on: ${{ matrix.os }}
