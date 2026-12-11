@@ -9,6 +9,7 @@ import {
   input,
   log,
   main,
+  retryHint,
   serviceUrl,
 } from "../service.mjs";
 
@@ -24,18 +25,27 @@ await main(async () => {
     throw new FinalError(`The event body is not JSON: ${error.message}`);
   }
   const event = { type, release, ...(step ? { step } : {}), body };
-  const answer = await call({
-    service,
-    path: "/v1/events",
-    body: event,
-    deadline: Date.now() + 20 * 60_000,
-  });
-  if (answer.status !== 202) {
-    throw new FinalError(
-      `Intentional Release refused ${type} for ${release}: ${describeRefusal(answer)}`,
+  try {
+    const answer = await call({
+      service,
+      path: "/v1/events",
+      body: event,
+      deadline: Date.now() + 20 * 60_000,
+    });
+    if (answer.status !== 202) {
+      throw new FinalError(
+        `Intentional Release refused ${type} for ${release}: ${describeRefusal(answer)}`,
+      );
+    }
+    log(
+      `Intentional Release accepted ${type}${step ? ` ${step}` : ""} for ${release}.`,
     );
+  } finally {
+    // A failed step needs Retry whether or not its report got through.
+    if (type === "StepFailed") {
+      await retryHint(`${step || "This step"} failed for ${release}.`, {
+        release,
+      });
+    }
   }
-  log(
-    `Intentional Release accepted ${type}${step ? ` ${step}` : ""} for ${release}.`,
-  );
 });
