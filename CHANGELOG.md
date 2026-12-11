@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.2
+
+### Features
+
+- The GitHub Action accepts an optional `archive-sha256` input. Set it to the expected digest for the runner's release archive to verify the download before installing Intentional.
+- Set the GitHub Action's `command` input to `none` to install Intentional on `PATH` for later steps. Omitting the input runs `check`. The Action retries failed downloads, starting no retry after 2 minutes and stopping each attempt after 5 minutes, and verifies the archive before installing.
+
+### Fixes
+
+- Keep the published Release Workspace schema in agreement with the CLI by rejecting dot segments and glob characters in discovery receipt paths, including after a line terminator.
+- Intentional is now developed and released from `wyrd-company/intentional-cli`. New Action, npm, and Homebrew releases download their binaries from the new repository. Previously published releases keep their original download URLs.
+- Cargo builds on DragonFly BSD now require a C compiler, for `walkdir`.
+
 ## 0.6.1
 
 ### Fixes
