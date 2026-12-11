@@ -47,9 +47,19 @@ scan() {
   return 2
 }
 
+# A release that applies the last pending Change Intent leaves no intents
+# folder, and Git keeps no empty folders, so that root may be absent.
+optional_roots=(.intentional/intents)
+present_roots=()
 for root in "${scan_roots[@]}"; do
-  test -e "$root" || { echo "retired-term scan root missing: $root" >&2; exit 1; }
+  if test -e "$root"; then
+    present_roots+=("$root")
+  elif [[ " ${optional_roots[*]} " != *" $root "* ]]; then
+    echo "retired-term scan root missing: $root" >&2
+    exit 1
+  fi
 done
+scan_roots=("${present_roots[@]}")
 
 # Self-test: every rule flags each of its own fixtures (`<id>.md` and
 # `<id>--<case>.md`) and passes every allowed fixture; every flagged fixture
