@@ -44,10 +44,8 @@ jobs:
     name: Announce
     permissions:
       contents: read
-    # wyrd-company/wyrd.foo#118 at its head, d536717: v2 accepts an external
-    # product only from the minor release that follows that pull request. Move
-    # this pin to that release's commit (expected v2.6.0) once it is tagged.
-    uses: wyrd-company/wyrd.foo/.github/workflows/publish-docs.yml@d5367179465167093e8369448197f4657092f371
+    # wyrd.foo 2.6.0, the first release that accepts an external product.
+    uses: wyrd-company/wyrd.foo/.github/workflows/publish-docs.yml@5b0c4d53299c778e83426e0946274ba715447f92
     with:
       ref: ${{ inputs.ref || github.ref_name }}
       feature: false

@@ -78,10 +78,9 @@ jobs:
     name: Publish
     needs: artifact
     permissions: {}
-    # wyrd-company/intentional.foo#17 at its head, ac2f601. Move this pin to
-    # the merged commit on intentional.foo's main once that pull request and
-    # the site's stack below it merge.
-    uses: wyrd-company/intentional.foo/.github/workflows/publish-release.yml@ac2f6013db887446a89d9491780fd0d39396c85e
+    # intentional.foo's main at its 0.0.0 baseline tag, db22893, with
+    # wyrd-company/intentional.foo#17 and the site's stack below it merged.
+    uses: wyrd-company/intentional.foo/.github/workflows/publish-release.yml@db228939b0b2caa05f1dc727a86bd3c51f1e6d4b
     with:
       component: intentional
       version: ${{ needs.artifact.outputs.version }}
