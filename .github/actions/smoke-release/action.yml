@@ -36,7 +36,9 @@ runs:
         esac
         binary=intentional
         if [[ "$TARGET" == *-windows-* ]]; then
-          unzip -q "$FILES/$name.zip" -d "$install_dir"
+          # windows-latest has no unzip, and Git Bash's tar is GNU tar, which
+          # cannot read zip. Windows' own bsdtar can, as the npm launcher uses.
+          "$(cygpath -u "${SYSTEMROOT:-$SystemRoot}")/System32/tar.exe" -xf "$(cygpath -w "$FILES/$name.zip")" -C "$(cygpath -w "$install_dir")"
           binary=intentional.exe
         else
           tar -xzf "$FILES/$name.tar.gz" -C "$install_dir"
