@@ -8,6 +8,12 @@ name: Release rehearsal
 
 on:
   pull_request:
+  # What merges, from a fork's pull request too, which is not rehearsed
+  # until it is on the default branch.
+  push:
+    # A branch filter reads + and a leading ! as pattern characters, which a
+    # backslash makes literal.
+    branches: ["main"]
   schedule:
     # Every Monday, so a runner image that changed with no change here is
     # rehearsed before the next release depends on it.
