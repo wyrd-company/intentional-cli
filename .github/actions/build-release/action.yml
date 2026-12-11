@@ -7,6 +7,11 @@ inputs:
   output-directory:
     description: The folder to write the release archive to.
     required: true
+  check-release-tag:
+    description: >-
+      Require a version tag that matches the package versions and has a changelog section. CI sets it to false to build the same archive from a pull request.
+    required: false
+    default: "true"
 runs:
   using: composite
   steps:
@@ -46,6 +51,7 @@ runs:
           printf 'binary=target/%s/release/%s\n' "$TARGET" "$executable"
         } >>"$GITHUB_OUTPUT"
     - name: Check the release tag and package versions
+      if: inputs.check-release-tag == 'true'
       shell: bash
       run: |
         test "$GITHUB_REF_TYPE" = tag
