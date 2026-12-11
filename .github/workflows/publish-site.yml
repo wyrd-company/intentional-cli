@@ -78,8 +78,7 @@ jobs:
     name: Publish
     needs: artifact
     permissions: {}
-    # intentional.foo's main at its 0.0.0 baseline tag, db22893, with
-    # wyrd-company/intentional.foo#17 and the site's stack below it merged.
+    # intentional.foo's publish-release.yml at the commit db22893.
     uses: wyrd-company/intentional.foo/.github/workflows/publish-release.yml@db228939b0b2caa05f1dc727a86bd3c51f1e6d4b
     with:
       component: intentional
