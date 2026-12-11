@@ -1715,7 +1715,7 @@ dependencies = [
 
 [[package]]
 name = "intentional-cli"
-version = "0.6.2"
+version = "0.6.3"
 dependencies = [
  "anyhow",
  "assert_cmd",
@@ -1732,7 +1732,7 @@ dependencies = [
 
 [[package]]
 name = "intentional-core"
-version = "0.6.2"
+version = "0.6.3"
 dependencies = [
  "gix",
  "glob",
