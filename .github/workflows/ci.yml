@@ -95,6 +95,36 @@ jobs:
         env:
           INTENTIONAL_TEST_CASE_INSENSITIVE: "1"
 
+  windows-archive:
+    name: Windows release archive
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      # The release build's own action, so this archive is built as the
+      # release's is: the pinned toolchain, the release profile, the target
+      # and the packaging. Only the version tag check is left out.
+      - name: Build the Windows release archive
+        uses: ./.github/actions/build-release
+        with:
+          target: x86_64-pc-windows-msvc
+          output-directory: ${{ runner.temp }}/windows-archive
+          check-release-tag: "false"
+      - name: Read the package version
+        id: version
+        shell: bash
+        run: |
+          version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "intentional-cli") | .version')"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      # The release's own smoke action, as the release runs it.
+      - name: Smoke test the archive
+        uses: ./.github/actions/smoke-release
+        with:
+          target: x86_64-pc-windows-msvc
+          version: ${{ steps.version.outputs.version }}
+          files-directory: ${{ runner.temp }}/windows-archive
+
   npm-launcher:
     name: npm launcher (${{ matrix.os }}, Node ${{ matrix.node }})
     runs-on: ${{ matrix.os }}

@@ -7,6 +7,11 @@ inputs:
   output-directory:
     description: The folder to write the release archive to.
     required: true
+  check-release-tag:
+    description: >-
+      Require a version tag that matches the package versions and has a changelog section. CI sets it to false to build the same archive from a pull request.
+    required: false
+    default: "true"
 runs:
   using: composite
   steps:
@@ -47,7 +52,15 @@ runs:
         } >>"$GITHUB_OUTPUT"
     - name: Check the release tag and package versions
       shell: bash
+      env:
+        # Compared in the shell: an expression's == ignores case.
+        CHECK_RELEASE_TAG: ${{ inputs.check-release-tag }}
       run: |
+        case "$CHECK_RELEASE_TAG" in
+          true) ;;
+          false) echo "Skipping the release tag check."; exit 0 ;;
+          *) echo "::error::check-release-tag must be true or false, not '$CHECK_RELEASE_TAG'."; exit 1 ;;
+        esac
         test "$GITHUB_REF_TYPE" = tag
         python3 scripts/release/verify-versions.py --expected "$GITHUB_REF_NAME"
         scripts/release/extract-release-notes.sh \
