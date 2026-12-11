@@ -11,6 +11,7 @@
           "intentional-core",
           "intentional-cli"
         ],
+        "default_branch": "main",
         "github_action_from_release": true,
         "github_action_smoke_inputs": [
           "command=check"
@@ -126,7 +127,7 @@
           "github-action-major-tag"
         ]
       },
-      "commit": "7199aef267a1e2c4c0012c0e1354c416b08b2b0b",
+      "commit": "402fdbbb5c39ba6e73ea62d301382449eb4782fc",
       "context": {},
       "generated": "2026-12-08T02:26:59.349998332-08:00[America/Los_Angeles]",
       "parts": [],
@@ -287,7 +288,7 @@
           "origin": "toha"
         },
         ".github/workflows/rehearse.yml": {
-          "blob": "8f3933454b91b2f054f0cff3331c69f7f51acebf",
+          "blob": "4ec0ca0f7f50820b5e747ec3e39085aa110bb60a",
           "mode": "100644",
           "origin": "toha"
         },
@@ -329,7 +330,7 @@
       },
       "source": "gh:wyrd-company/intentional-release#templates/release-chain",
       "target": ".",
-      "template": "gh:wyrd-company/intentional-release@7199aef267a1e2c4c0012c0e1354c416b08b2b0b#templates/release-chain"
+      "template": "gh:wyrd-company/intentional-release@402fdbbb5c39ba6e73ea62d301382449eb4782fc#templates/release-chain"
     }
   ]
 }
