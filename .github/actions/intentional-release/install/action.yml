@@ -9,29 +9,11 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Install Intentional 0.5.1
-      shell: bash
-      env:
-        INTENTIONAL_REPOSITORY: "wyrd-company/intentional"
-        INTENTIONAL_VERSION: "0.5.1"
-        INTENTIONAL_SHA256_X86_64: "b3334f08c692bb79c34e53bb7528666fa74726453723f5eed5b002f0118658d2"
-        INTENTIONAL_SHA256_ARM64: "e445b2d8a1dabe3b5172f4c9c914826c4b2c92ccabd3e8fc02f9d2a2dc978033"
-      run: |
-        set -euo pipefail
-        case "$(uname -s)-$(uname -m)" in
-          Linux-x86_64) asset=intentional-linux-x86_64; digest="$INTENTIONAL_SHA256_X86_64" ;;
-          Linux-aarch64 | Linux-arm64) asset=intentional-linux-arm64; digest="$INTENTIONAL_SHA256_ARM64" ;;
-          *) echo "::error::Intentional is installed on Linux x86_64 or arm64 runners only."; exit 1 ;;
-        esac
-        directory="$RUNNER_TEMP/intentional-$INTENTIONAL_VERSION"
-        mkdir -p "$directory"
-        curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 \
-          --retry 5 --retry-all-errors --connect-timeout 20 --max-time 300 --retry-max-time 120 --output "$directory/$asset.tar.gz" \
-          "https://github.com/$INTENTIONAL_REPOSITORY/releases/download/$INTENTIONAL_VERSION/$asset.tar.gz"
-        echo "$digest  $directory/$asset.tar.gz" | sha256sum --check --strict
-        tar --extract --gzip --file "$directory/$asset.tar.gz" --directory "$directory" --strip-components 1 "$asset/intentional"
-        echo "$directory" >> "$GITHUB_PATH"
-        "$directory/intentional" --version
+    - uses: wyrd-company/intentional-cli@79fd1a3a9eed9c38f1dce347f91c2f651b6f4316
+      with:
+        command: none
+        intentional-version: "0.6.3"
+        archive-sha256: ${{ runner.arch == 'ARM64' && '2729ed2ede1cace65294180f45a64d5f1a49770c2d37302f855eb1a6d72281fd' || '52d5217eabdc2963bccdf80d54e4b939e21d8bf572eff4d29a7fcb180a9af48d' }}
     - name: Install yq 4.54.3
       if: inputs.yq == 'true'
       shell: bash

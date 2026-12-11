@@ -127,7 +127,7 @@
           "github-action-major-tag"
         ]
       },
-      "commit": "ecefaac68919073620a973d8edb8eb954bd07011",
+      "commit": "2d0e6f2c6c43aee6deb0d34a240681b832d9476d",
       "context": {},
       "generated": "2026-12-08T02:26:59.349998332-08:00[America/Los_Angeles]",
       "parts": [],
@@ -198,7 +198,7 @@
           "origin": "toha"
         },
         ".github/actions/intentional-release/install/action.yml": {
-          "blob": "9d11df9d32012cfa38df721aa78783ce55244d45",
+          "blob": "4d61a6f6435c787ed7dd33e2124243ec26d40bc1",
           "mode": "100644",
           "origin": "toha"
         },
@@ -330,7 +330,7 @@
       },
       "source": "gh:wyrd-company/intentional-release#templates/release-chain",
       "target": ".",
-      "template": "gh:wyrd-company/intentional-release@ecefaac68919073620a973d8edb8eb954bd07011#templates/release-chain"
+      "template": "gh:wyrd-company/intentional-release@2d0e6f2c6c43aee6deb0d34a240681b832d9476d#templates/release-chain"
     }
   ]
 }
