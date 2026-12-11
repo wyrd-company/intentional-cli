@@ -118,5 +118,6 @@ tasks:
     cmds:
       - bash scripts/check-docs.sh
       - bash scripts/test-wyrd-foo-manifest.sh
+      - bash scripts/test-retired-terms.sh
       - "{{.PYTHON}} scripts/check-relationships.py --self-test"
       - "{{.PYTHON}} scripts/check-relationships.py"
