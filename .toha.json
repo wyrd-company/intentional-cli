@@ -15,6 +15,12 @@
         "github_action_smoke_inputs": [
           "command=check"
         ],
+        "github_release_archives": [
+          "x86_64-unknown-linux-gnu intentional-linux-x86_64.tar.gz",
+          "aarch64-unknown-linux-gnu intentional-linux-arm64.tar.gz",
+          "aarch64-apple-darwin intentional-macos-arm64.tar.gz",
+          "x86_64-pc-windows-msvc intentional-windows-x86_64.zip"
+        ],
         "github_release_builds": [
           "x86_64-unknown-linux-gnu ubuntu-latest",
           "aarch64-unknown-linux-gnu ubuntu-latest ubuntu-24.04-arm",
@@ -22,6 +28,8 @@
           "x86_64-pc-windows-msvc windows-latest"
         ],
         "github_release_recipe": "./.github/actions/build-release",
+        "github_release_rehearsal_paths": [],
+        "github_release_rehearse": true,
         "github_release_smoke_recipe": "./.github/actions/smoke-release",
         "homebrew_formula": "Formula/intentional.rb",
         "homebrew_formula_recipe": "./.github/actions/homebrew-formula",
@@ -118,13 +126,28 @@
           "github-action-major-tag"
         ]
       },
-      "commit": "d6eb61b989475b911f8471f91bf6b4da350db9b1",
+      "commit": "7199aef267a1e2c4c0012c0e1354c416b08b2b0b",
       "context": {},
       "generated": "2026-12-08T02:26:59.349998332-08:00[America/Los_Angeles]",
       "parts": [],
       "paths": {
         ".github/actions/intentional-release/branch-refs.sh": {
           "blob": "ebbcd80d71e482ff65f6c21ca32b97d8ba2792ec",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/builds/collect.sh": {
+          "blob": "34dc326bd6314afd01617476aab1750834daecc1",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/builds/extract.sh": {
+          "blob": "cc4effda2d17b34143224ee043a5bcfbd4bdaf9a",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/builds/version.sh": {
+          "blob": "7120e17860b639be4ac10f295bd8f3abe40ad8f7",
           "mode": "100644",
           "origin": "toha"
         },
@@ -139,7 +162,7 @@
           "origin": "toha"
         },
         ".github/actions/intentional-release/cut/hooks.sh": {
-          "blob": "53f44a41432d59acbd1c3cf00ce6ef2ca483a8dd",
+          "blob": "7b43f439ec593f2c8b3b979b8303b391431c0b13",
           "mode": "100644",
           "origin": "toha"
         },
@@ -263,8 +286,13 @@
           "mode": "100644",
           "origin": "toha"
         },
+        ".github/workflows/rehearse.yml": {
+          "blob": "8f3933454b91b2f054f0cff3331c69f7f51acebf",
+          "mode": "100644",
+          "origin": "toha"
+        },
         ".github/workflows/release.yml": {
-          "blob": "188246625b96828f163a1abc18d994919199312f",
+          "blob": "c393cc6458d5260c85dbff38bed82041ea5f1380",
           "mode": "100644",
           "origin": "toha"
         },
@@ -289,7 +317,7 @@
           "origin": "toha"
         },
         ".github/workflows/smoke.yml": {
-          "blob": "95ad807c2c327973bdffab97104348395b551dd8",
+          "blob": "9a91d2a8b2c468cdbeec2178fb7746d795e37510",
           "mode": "100644",
           "origin": "toha"
         },
@@ -301,7 +329,7 @@
       },
       "source": "gh:wyrd-company/intentional-release#templates/release-chain",
       "target": ".",
-      "template": "gh:wyrd-company/intentional-release@d6eb61b989475b911f8471f91bf6b4da350db9b1#templates/release-chain"
+      "template": "gh:wyrd-company/intentional-release@7199aef267a1e2c4c0012c0e1354c416b08b2b0b#templates/release-chain"
     }
   ]
 }
