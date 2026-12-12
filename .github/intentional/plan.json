@@ -70,16 +70,6 @@
       "follows": [
         "github-release"
       ]
-    },
-    "template-pin": {
-      "release_unit": "intentional",
-      "follows": [
-        "github-release",
-        "crates-io",
-        "npm",
-        "homebrew",
-        "github-action-major-tag"
-      ]
     }
   },
   "environments": [],
@@ -103,7 +93,6 @@
     "published:github-action-major-tag": "publish-github-action-major-tag.yml",
     "ran:site": "run-site.yml",
     "ran:wyrd-foo": "run-wyrd-foo.yml",
-    "ran:release-attestations": "run-release-attestations.yml",
-    "ran:template-pin": "run-template-pin.yml"
+    "ran:release-attestations": "run-release-attestations.yml"
   }
 }
