@@ -126,7 +126,7 @@
           "github-action-major-tag"
         ]
       },
-      "commit": "949938f929ad2333af65abde63bf627b39f2a6a2",
+      "commit": "91f4acdce731812564a76df8c25f6031f8ae64f0",
       "context": {},
       "generated": "2026-12-08T02:26:59.349998332-08:00[America/Los_Angeles]",
       "parts": [],
@@ -297,7 +297,7 @@
           "origin": "toha"
         },
         ".github/workflows/publish-homebrew.yml": {
-          "blob": "5c5f73b7e887d573e76016f12986ee18b1b4243e",
+          "blob": "a58a4bab93dffed88f25a3f9dd61495fa3067f9d",
           "mode": "100644",
           "origin": "toha"
         },
@@ -344,7 +344,7 @@
       },
       "source": "gh:wyrd-company/intentional-release#templates/release-chain",
       "target": ".",
-      "template": "gh:wyrd-company/intentional-release@949938f929ad2333af65abde63bf627b39f2a6a2#templates/release-chain"
+      "template": "gh:wyrd-company/intentional-release@91f4acdce731812564a76df8c25f6031f8ae64f0#templates/release-chain"
     }
   ]
 }
