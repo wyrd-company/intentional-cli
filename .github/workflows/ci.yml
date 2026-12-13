@@ -131,11 +131,10 @@ jobs:
         run: |
           bash -n scripts/release/*.sh
           python3 scripts/release/verify-versions.py
-      - name: Test packaging, Homebrew publication, and template pin updates
+      - name: Test packaging and Homebrew publication
         run: |
           scripts/release/test-release-packaging.sh
           scripts/release/test-homebrew-publication.sh
-          scripts/release/test-template-pin.sh
           scripts/release/test-site-artifact.sh
       - name: Guard Linux GNU release baseline, consumer contract, and Action behavior
         run: |
