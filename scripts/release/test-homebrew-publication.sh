@@ -33,31 +33,36 @@ render="$(yq -er '.runs.steps[0].run' "$root/.github/actions/homebrew-formula/ac
 render_formula() {
   (
     cd "$root"
-    VERSION="$version" RELEASE="$1" FILES="$temporary/archives" OUTPUT="$2" \
+    VERSION="$3" RELEASE="$1" FILES="$temporary/archives" OUTPUT="$2" \
       bash -euo pipefail -c "$render"
   )
 }
 
-for release in "$version" "intentional@$version"; do
-  render_formula "$release" "$staged"
-  # Homebrew reads the version from a URL whose tag is the version and
-  # rejects a version line that repeats it; a prefixed tag needs the line.
-  if [[ "$release" == "$version" ]]; then
-    if grep -Eq '^ *version ' "$staged"; then
-      echo "The formula for release $release repeats the version the URL gives." >&2
+# Each case is a release tag, the version and whether the formula names the
+# version. Homebrew 7.0.21's Version.parse reads the version from the macOS
+# arm64, Linux arm64 and Linux x86_64 URLs only in the cases marked no; from
+# the others it reads 64, 64 and 86.64, and `brew audit` rejects a version
+# line that repeats what it reads. scripts/release/audit-homebrew-formula.sh
+# checks the same cases with Homebrew itself.
+while read -r release release_version named; do
+  render_formula "$release" "$staged" "$release_version"
+  if [[ "$named" == yes ]]; then
+    if ! grep -Fxq "  version \"$release_version\"" "$staged"; then
+      echo "The formula for release $release does not name version $release_version." >&2
       exit 1
     fi
-  else
-    grep -Fxq "  version \"$version\"" "$staged"
+  elif grep -Eq '^ *version ' "$staged"; then
+    echo "The formula for release $release repeats the version the URL gives." >&2
+    exit 1
   fi
   for target in linux-x86_64 linux-arm64 macos-arm64; do
     grep -Fq "https://github.com/wyrd-company/intentional-cli/releases/download/$release/intentional-$target.tar.gz" "$staged"
   done
-done
-render_formula "$version" "$staged"
-render_formula "$version" "$temporary/repeated.rb"
+done <"$root/scripts/release/fixtures/homebrew-formula-versions.txt"
+render_formula "$version" "$staged" "$version"
+render_formula "$version" "$temporary/repeated.rb" "$version"
 cmp "$staged" "$temporary/repeated.rb"
-echo 'PASS formula uses the release tag in all archive URLs and names the version only when the tag hides it'
+echo 'PASS formula uses the release tag in all archive URLs and names the version only when Homebrew cannot read it from the URLs'
 
 run_publish() {
   (

@@ -27,13 +27,16 @@ linux_x86_64_sha256="$(sha256sum "$linux_x86_64_archive" | cut -d' ' -f1)"
 linux_arm64_sha256="$(sha256sum "$linux_arm64_archive" | cut -d' ' -f1)"
 macos_arm64_sha256="$(sha256sum "$macos_arm64_archive" | cut -d' ' -f1)"
 
-# Homebrew reads the version from a release URL whose tag is the version, and
-# `brew audit` rejects a version line that repeats it. A tag with a prefix,
-# such as intentional@1.2.3, hides the version, so the line names it.
-version_line=""
-if [[ "$release" != "$version" ]]; then
-  version_line="
+# Homebrew reads the version from these URLs only when the tag is the version,
+# with or without a leading v, and the version is dot-separated numbers, and
+# `brew audit` rejects a version line that repeats it. From any other tag,
+# such as 1.2.3-rc.1 or intentional@1.2.3, it reads 64 or 86.64 from the
+# file name, so the line names the version.
+version_line="
   version \"$version\""
+if [[ ( "$release" == "$version" || "$release" == "v$version" ) &&
+  "$version" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+  version_line=""
 fi
 
 cat > "$output" <<FORMULA
