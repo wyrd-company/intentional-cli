@@ -79,6 +79,11 @@ tasks:
       - scripts/release/assert-action-install.sh
       - scripts/release/test-self-hosted-tag.sh
 
+  release:homebrew-audit:
+    desc: Check the rendered Homebrew formula with the tap's brew style, readall and audit (needs Homebrew)
+    cmds:
+      - scripts/release/audit-homebrew-formula.sh
+
   release:site-artifact:
     desc: Build the intentional.foo release artifact into OUT, a new or empty directory, from the newest changelog section, as a dry run does
     cmds:
