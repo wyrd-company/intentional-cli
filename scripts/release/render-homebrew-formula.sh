@@ -27,12 +27,20 @@ linux_x86_64_sha256="$(sha256sum "$linux_x86_64_archive" | cut -d' ' -f1)"
 linux_arm64_sha256="$(sha256sum "$linux_arm64_archive" | cut -d' ' -f1)"
 macos_arm64_sha256="$(sha256sum "$macos_arm64_archive" | cut -d' ' -f1)"
 
+# Homebrew reads the version from a release URL whose tag is the version, and
+# `brew audit` rejects a version line that repeats it. A tag with a prefix,
+# such as intentional@1.2.3, hides the version, so the line names it.
+version_line=""
+if [[ "$release" != "$version" ]]; then
+  version_line="
+  version \"$version\""
+fi
+
 cat > "$output" <<FORMULA
 class Intentional < Formula
   desc "Intent-driven polyglot release and versioning tool"
   homepage "https://github.com/$repository"
-  url "https://github.com/$repository/releases/download/$release/intentional-macos-arm64.tar.gz"
-  version "$version"
+  url "https://github.com/$repository/releases/download/$release/intentional-macos-arm64.tar.gz"$version_line
   sha256 "$macos_arm64_sha256"
   license "Apache-2.0"
 
