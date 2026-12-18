@@ -1,0 +1,7 @@
+1.2.10 1.2.10 no
+v1.2.10 1.2.10 no
+1.2.10-rc.1 1.2.10-rc.1 yes
+v1.2.10-rc.1 1.2.10-rc.1 yes
+1.2.10+build.5 1.2.10+build.5 yes
+intentional@1.2.10 1.2.10 yes
+intentional@1.2.10-rc.1 1.2.10-rc.1 yes
