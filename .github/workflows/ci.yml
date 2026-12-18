@@ -143,3 +143,12 @@ jobs:
           scripts/release/assert-consumer-contract.sh
           scripts/release/assert-action-inputs.sh
           scripts/release/assert-action-install.sh
+
+  homebrew-formula:
+    name: Homebrew formula audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: Homebrew/actions/setup-homebrew@0b16b605ebbe8881267b416ec353d8c56db035f2  # 2026.12.16.1
+      - name: Check the rendered formula as the tap's test-bot does
+        run: scripts/release/audit-homebrew-formula.sh
