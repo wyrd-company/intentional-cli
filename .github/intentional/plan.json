@@ -1,5 +1,4 @@
 {
-  "level": "tracked",
   "targets": {
     "github-release": {
       "kind": "github-release",
@@ -73,14 +72,8 @@
     }
   },
   "environments": [],
-  "gates": [
-    "all-smoked",
-    "release-order",
-    "publish-verification",
-    "release-complete"
-  ],
   "workflows": {
-    "built": "release.yml",
+    "built": "build.yml",
     "smoked:github-release": "smoke.yml",
     "smoked:crates-io": "smoke.yml",
     "smoked:npm": "smoke.yml",
@@ -91,8 +84,8 @@
     "published:npm": "publish-npm.yml",
     "published:homebrew": "publish-homebrew.yml",
     "published:github-action-major-tag": "publish-github-action-major-tag.yml",
-    "ran:site": "run-site.yml",
-    "ran:wyrd-foo": "run-wyrd-foo.yml",
-    "ran:release-attestations": "run-release-attestations.yml"
+    "ran:site": "publish-site.yml",
+    "ran:wyrd-foo": "publish-wyrd-foo.yml",
+    "ran:release-attestations": "verify-release-assets.yml"
   }
 }

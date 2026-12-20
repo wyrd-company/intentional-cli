@@ -17,8 +17,8 @@
       "matchDepTypes": ["uses-with"],
       "matchPackageNames": ["actions/node-versions"],
       "matchFileNames": [
+        ".github/workflows/build.yml",
         ".github/workflows/publish-npm.yml",
-        ".github/workflows/release.yml",
         ".github/workflows/smoke.yml"
       ],
       "enabled": false
@@ -29,8 +29,8 @@
       "matchDepTypes": ["uses-with"],
       "matchPackageNames": ["rust"],
       "matchFileNames": [
+        ".github/workflows/build.yml",
         ".github/workflows/publish-crates-io.yml",
-        ".github/workflows/release.yml",
         ".github/workflows/smoke.yml"
       ],
       "enabled": false

@@ -11,7 +11,7 @@ trap 'rm -rf "$fixture"' EXIT
 
 (
   cd "$root"
-  cp --parents -- .github/workflows/{ci,linux-gnu-evidence,release}.yml \
+  cp --parents -- .github/workflows/{build,ci,linux-gnu-evidence}.yml \
     .github/actions/build-release/action.yml Cross.toml Cargo.toml \
     scripts/release/{assert-release-workflow-baseline.sh,linux-gnu-baseline.env} "$fixture"
 )

@@ -59,7 +59,10 @@ tasks:
   release:check:
     desc: Validate release automation and cross-channel version agreement
     cmds:
-      - actionlint .github/workflows/*.yml
+      # GitHub accepts concurrency.queue, which actionlint 1.7.12 does not recognize (rhysd/actionlint#654).
+      - >-
+        actionlint -ignore 'unexpected key "queue" for "concurrency" section\. expected one of "cancel-in-progress", "group"'
+        .github/workflows/*.yml
       - shellcheck scripts/release/*.sh
       - "{{.RYL}} check .github/workflows/*.yml Taskfile.yml .intentional/config.yml"
       - python3 scripts/release/verify-versions.py

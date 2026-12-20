@@ -4,7 +4,7 @@
 # ---
 name: Publish to intentional.foo
 
-# The release hook site (run-site.yml) calls this workflow at the CLI's
+# The release hook site in release.yml calls this workflow at the CLI's
 # version tag. It builds the artifact intentional.foo publishes (the release
 # notes, the CLI changelog, and the JSON schemas the CLI ships) and calls
 # intentional.foo's publish-release workflow, which opens a pull request there.

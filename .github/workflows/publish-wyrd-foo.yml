@@ -4,7 +4,7 @@
 # ---
 name: Announce on wyrd.foo
 
-# The release hook wyrd-foo (run-wyrd-foo.yml) calls this workflow at the
+# The release hook wyrd-foo in release.yml calls this workflow at the
 # CLI's version tag. wyrd.foo's publisher reads docs/user/docs.yml, which
 # announces intentional as an external product, with the GitHub Release and
 # CHANGELOG.md of that tag, and pushes them to wyrd.foo's main. Dispatch it by

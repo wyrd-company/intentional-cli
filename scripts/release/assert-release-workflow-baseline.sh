@@ -8,7 +8,7 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-workflow="$root/.github/workflows/release.yml"
+workflow="$root/.github/workflows/build.yml"
 build_action="$root/.github/actions/build-release/action.yml"
 evidence_workflow="$root/.github/workflows/linux-gnu-evidence.yml"
 cross_toml="$root/Cross.toml"
