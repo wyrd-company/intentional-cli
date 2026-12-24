@@ -276,7 +276,8 @@ with supporting evidence, contradictory evidence, and uncertainty. Treat a
 removal recommendation as best effort, never proof. Authorize `remove` only
 when the mapped artifact owns the release identity and repository references
 have been migrated; takeover rechecks those references before deletion.
-Then use the explicit handoff:
+
+For an existing tag stream such as `v1.2.1`, edit the generated candidate's primary `tag.template` to `v{version}`. Set its resolution to `{kind: projection, release-unit: sample-library}`, replacing `sample-library` with the chosen key under `inferred-config.release-units`. Omit `target-candidate` because the unit already exists in the plan. Set the plan's top-level `$schema` to `https://intentional.foo/schemas/0.6/init-plan`. Rerun `init` and confirm the inferred configuration uses that template. Then use the explicit handoff.
 
 ```bash
 intentional init
@@ -299,6 +300,8 @@ Inspect the transaction's diff, commit the takeover, and only then run:
 ```bash
 intentional tag --baseline
 ```
+
+A matching historical tag already supplies the version. The baseline command leaves that tag in place.
 
 Do not delete Changesets state manually. Takeover is the rollback-capable
 authority transition and limits its own write set.
