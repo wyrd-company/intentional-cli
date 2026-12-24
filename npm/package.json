@@ -1,6 +1,6 @@
 {
   "name": "@wyrd-company/intentional",
-  "version": "0.6.6",
+  "version": "0.6.7",
   "description": "Public npm launcher for the Intentional release and versioning CLI.",
   "keywords": [
     "release",

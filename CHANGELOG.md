@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.7
+
+### Features
+
+- Allow primary and workspace tag templates to use v-prefixed versions so repositories can adopt Intentional without changing their existing tag format.
+
 ## 0.6.6
 
 ### Fixes
