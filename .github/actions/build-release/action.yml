@@ -81,12 +81,15 @@ runs:
           target
         key: >-
           ${{ runner.os }}-${{ inputs.target }}-gnu-${{
+          inputs.target == 'x86_64-pc-windows-msvc' && 'crt-static-' || '' }}${{
           hashFiles('Cross.toml', 'scripts/release/linux-gnu-baseline.env', 'Cargo.lock') }}
     - name: Build release binary
       shell: bash
       env:
         TARGET: ${{ inputs.target }}
         CROSS: ${{ steps.archive.outputs.cross }}
+        # The Windows archive must run without the Visual C++ Redistributable.
+        CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
       run: |
         if [[ "$CROSS" == true ]]; then
           cross build --workspace --release --locked --target "$TARGET"
@@ -100,6 +103,19 @@ runs:
         TARGET: ${{ inputs.target }}
         BINARY: ${{ steps.archive.outputs.binary }}
       run: scripts/release/verify-linux-gnu-linkage.sh "$BINARY" "$TARGET"
+    - name: Verify Windows runtime linkage
+      if: inputs.target == 'x86_64-pc-windows-msvc'
+      shell: bash
+      env:
+        BINARY: ${{ steps.archive.outputs.binary }}
+      run: |
+        imports="$(llvm-readobj --coff-imports "$BINARY")"
+        dlls="$(grep -Ei '^[[:space:]]*Name:[[:space:]]+[^[:space:]]+\.dll[[:space:]]*$' <<< "$imports")"
+        printf '%s\n' "$dlls"
+        if grep -Eiq 'Name:[[:space:]]+(vcruntime|msvcp|concrt|vccorlib|vcomp)140[^[:space:]]*\.dll[[:space:]]*$' <<< "$dlls"; then
+          echo "::error::The Windows binary imports a DLL from the Visual C++ Redistributable."
+          exit 1
+        fi
     - name: Test release source through pinned x86_64 GNU toolchain
       if: inputs.target == 'x86_64-unknown-linux-gnu'
       shell: bash
