@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.6
+
+### Fixes
+
+- The Windows x86-64 executable starts without the Microsoft Visual C++ Redistributable installed.
+
 ## 0.6.5
 
 ### Fixes
