@@ -1756,11 +1756,19 @@ fn apply_candidate_resolutions(
             unit.depends_on.dedup();
         }
     }
-    if config.uses_v_prefixed_tags() {
-        config.schema = Some(V_TAG_CONFIG_SCHEMA.to_owned());
-    }
+    update_prefixed_tag_schema(&mut config);
     config.validate()?;
     Ok(config)
+}
+
+fn update_prefixed_tag_schema(config: &mut Config) {
+    if matches!(
+        config.schema.as_deref(),
+        None | Some(CONFIG_SCHEMA | LEGACY_CONFIG_SCHEMA)
+    ) && config.uses_v_prefixed_tags()
+    {
+        config.schema = Some(V_TAG_CONFIG_SCHEMA.to_owned());
+    }
 }
 
 fn candidate_projection(candidate: &DiscoveryCandidate, unit_path: &Path) -> Result<Projection> {
@@ -1805,7 +1813,7 @@ fn apply_changesets_candidate_resolutions(
             Some(CandidateResolution::Projection { release_unit, .. }) => {
                 let projection_owner =
                     candidate_projection_owner(&discovery.config, candidate).map(str::to_owned);
-                let Some(target) = discovery.config.release_units.get(release_unit) else {
+                let Some(target) = discovery.config.release_units.get_mut(release_unit) else {
                     return Err(Error::Validation(format!(
                         "Changesets discovery candidate {} projects onto absent release unit {release_unit}",
                         candidate.id
@@ -1823,11 +1831,6 @@ fn apply_changesets_candidate_resolutions(
                         }
                     }
                     let projection = candidate_projection(candidate, &target_path)?;
-                    let target = discovery
-                        .config
-                        .release_units
-                        .get_mut(release_unit)
-                        .expect("validated target release unit");
                     if let Some(existing) = target.projections.iter().find(|existing| {
                         existing.file == projection.file && existing.pointer == projection.pointer
                     }) {
@@ -1843,6 +1846,25 @@ fn apply_changesets_candidate_resolutions(
                     } else {
                         target.projections.push(projection);
                     }
+                }
+                if let Some(tag) = candidate.v_prefixed_primary_tag() {
+                    let primary = target
+                        .tags
+                        .values_mut()
+                        .find(|tag| tag.role == TagRole::Primary)
+                        .ok_or_else(|| {
+                            Error::Validation(format!(
+                                "release unit {release_unit} has no primary tag"
+                            ))
+                        })?;
+                    if primary.template.contains(V_PREFIXED_VERSION)
+                        && primary.template != tag.template
+                    {
+                        return Err(Error::Validation(format!(
+                            "Changesets candidates select different primary tag templates for release unit {release_unit}. Use one template for the release unit."
+                        )));
+                    }
+                    primary.template.clone_from(&tag.template);
                 }
                 if let Some(native_identity) = &candidate.native_identity {
                     if native_identity != release_unit {
@@ -2343,6 +2365,7 @@ fn changesets_plan(
         &discovery.candidates,
     )?;
     retain_materialized_npm_dependencies(&mut discovery.config, &mut discovery.npm_dependencies);
+    update_prefixed_tag_schema(&mut discovery.config);
     discovery.config.validate()?;
 
     // Changesets bump names name a version component. Translate them once.

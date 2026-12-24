@@ -338,6 +338,8 @@ fn init_adopts_a_prefixed_tag_from_lightweight_or_annotated_history() {
         );
         repo.commit("existing release");
         git(&repo.root, tag_args);
+        git(&repo.root, &["tag", "1.2.1"]);
+        git(&repo.root, &["tag", "9.9.9"]);
         let old_tag = git(&repo.root, &["rev-parse", "refs/tags/v1.2.1"]);
 
         repo.cli().arg("init").assert().code(2);
@@ -383,7 +385,7 @@ fn init_adopts_a_prefixed_tag_from_lightweight_or_annotated_history() {
         assert_eq!(status["missing_baselines"], json!([]));
         repo.cli().arg("check").assert().success();
         repo.cli().args(["tag", "--baseline"]).assert().success();
-        assert_eq!(git(&repo.root, &["tag", "--list"]), "v1.2.1");
+        assert_eq!(git(&repo.root, &["tag", "--list"]), "1.2.1\n9.9.9\nv1.2.1");
         assert_eq!(git(&repo.root, &["rev-parse", "refs/tags/v1.2.1"]), old_tag);
 
         repo.write(
@@ -406,6 +408,90 @@ fn init_adopts_a_prefixed_tag_from_lightweight_or_annotated_history() {
         assert_eq!(git(&repo.root, &["rev-parse", "refs/tags/v1.2.1"]), old_tag);
         repo.cli().args(["verify", "v1.2.2"]).assert().success();
         repo.cli().arg("check").assert().success();
+    }
+}
+
+#[test]
+fn init_preserves_an_existing_custom_schema_with_prefixed_tags() {
+    let repo = TestRepo::new();
+    let custom = "https://example.invalid/my-config";
+    repo.write(
+        ".intentional/config.yml",
+        &format!(
+            "$schema: {custom}\ncontract: contract-2\nrelease-units:\n  existing:\n    path: .\n    tags:\n      primary: {{role: primary, template: 'v{{version}}'}}\n"
+        ),
+    );
+    repo.write(
+        "addon/package.json",
+        r#"{"name":"addon","version":"1.0.0"}"#,
+    );
+    repo.commit("add a package to a configured workspace");
+    repo.cli().arg("init").assert().code(2);
+    let path = ".intentional/init-plan.yml";
+    let mut plan = yaml_to_json(&fs::read_to_string(repo.root.join(path)).unwrap());
+    plan["discovery-candidates"][0]["resolution"] =
+        json!({"kind": "independent", "release-unit": "addon"});
+    repo.write(path, &serde_yaml::to_string(&plan).unwrap());
+    repo.cli().arg("init").assert().success();
+    let config = Config::load(&repo.root).unwrap();
+    assert_eq!(config.schema.as_deref(), Some(custom));
+    assert_eq!(
+        config.primary_tag("existing").unwrap().1.template,
+        "v{version}"
+    );
+    assert!(config.release_units.contains_key("addon"));
+}
+
+#[test]
+fn prefixed_config_schema_differs_only_in_identity_and_tag_patterns() {
+    let mut expected = published_schema("release-workspace");
+    expected["$id"] = json!(V_TAG_CONFIG_ID);
+    expected["properties"]["$schema"] = json!({"const": V_TAG_CONFIG_ID});
+    for template in ["primary-tag-template", "workspace-tag-template"] {
+        let pattern = &mut expected["$defs"][template]["pattern"];
+        let relaxed = pattern
+            .as_str()
+            .unwrap()
+            .strip_prefix(r"^(?![\s\S]*v\{version\})")
+            .expect("old pattern rejects v prefixes");
+        *pattern = json!(format!("^{relaxed}"));
+    }
+    assert_schemas_agree(&expected, &published_schema("release-workspace-0.6"), "");
+}
+
+#[test]
+fn prefixed_init_plan_schema_differs_only_in_identity_and_config_references() {
+    let old = read_repository_file("docs/specifications/initialization-plan.schema.yml");
+    let mut expected = yaml_to_json(&old.replace(INIT_PLAN_ID, V_TAG_INIT_PLAN_ID).replace(
+        &format!("{CONFIG_ID}#/$defs/primary-tag-template"),
+        &format!("{V_TAG_CONFIG_ID}#/$defs/primary-tag-template"),
+    ));
+    let inferred_config = &mut expected["properties"]["inferred-config"];
+    let mut alternatives = inferred_config
+        .as_object_mut()
+        .unwrap()
+        .remove("oneOf")
+        .unwrap();
+    alternatives
+        .as_array_mut()
+        .unwrap()
+        .insert(1, json!({"$ref": V_TAG_CONFIG_ID}));
+    inferred_config["anyOf"] = alternatives;
+    assert_schemas_agree(&expected, &published_schema("initialization-plan-0.6"), "");
+}
+
+fn assert_schemas_agree(expected: &Value, actual: &Value, path: &str) {
+    if let (Some(expected), Some(actual)) = (expected.as_object(), actual.as_object()) {
+        assert_eq!(
+            expected.keys().collect::<Vec<_>>(),
+            actual.keys().collect::<Vec<_>>(),
+            "schema members at #{path}"
+        );
+        for (key, value) in expected {
+            assert_schemas_agree(value, &actual[key], &format!("{path}/{key}"));
+        }
+    } else {
+        assert_eq!(expected, actual, "schema at #{path}");
     }
 }
 

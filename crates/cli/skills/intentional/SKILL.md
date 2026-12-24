@@ -35,7 +35,7 @@ GitHub Release, for each release. Intentional creates none under either value,
 and its commands behave the same for both. Do not create a release record for a
 unit set to `none`.
 
-Use `v{version}` or `{id}-v{version}` in a primary tag template to match an existing prefixed tag stream. A workspace tag can also use `v{version}`. For these templates, use `$schema: https://intentional.foo/schemas/0.6/config` as the editor hint. Use a projection tag when an ecosystem needs a distinct tag, such as `v{version}` for Go. Give each configured tag a distinct name. Do not infer registries, publication order, privacy, or deployment behavior from discovered manifests.
+Use `v{version}` or `{id}-v{version}` in a primary tag template to match an existing prefixed tag stream. A workspace tag can also use `v{version}`. These templates require `$schema: https://intentional.foo/schemas/0.6/config` when the file names an Intentional schema. A root Go module can use `v{version}` as its primary tag. Use a Go projection tag with that template when the primary uses a different name. Give each configured tag a distinct name. Do not infer registries, publication order, privacy, or deployment behavior from discovered manifests.
 
 ## Keep the Release Model current
 
@@ -186,9 +186,7 @@ Do not collapse duplicate candidates or invent cross-ecosystem identity.
 
 ### Example: a root Go module
 
-This excerpt shows where to insert the resolution. Preserve the actual
-candidate id, evidence, native identity, and generated suggestions; do not
-replace the full plan with this excerpt:
+This excerpt shows where to insert the resolution. Keep the actual candidate id, evidence, and native identity. Follow the tag-template edit below for an existing prefixed tag stream.
 
 ```yaml
 discovery-candidates:
@@ -215,9 +213,7 @@ application version field, so the release version comes from Git tags.
 
 ### Apply and verify initialization
 
-Edit only schema-supported resolution fields. Keep fingerprints, evidence,
-extraction diagnostics, inferred configuration, suggestions, and state intact.
-Rerun the same command, optionally previewing it first:
+Edit the schema-supported resolution fields. To adopt a prefixed tag stream, also edit the primary tag suggestion's `tag.template` and set the plan's top-level `$schema: https://intentional.foo/schemas/0.6/init-plan`. Keep generated fingerprints, evidence, diagnostics, inferred configuration, other suggestions, and state intact. Rerun the same command, optionally previewing it first.
 
 ```bash
 intentional init --dry-run
