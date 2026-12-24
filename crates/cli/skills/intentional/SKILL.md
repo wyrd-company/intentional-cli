@@ -35,10 +35,7 @@ GitHub Release, for each release. Intentional creates none under either value,
 and its commands behave the same for both. Do not create a release record for a
 unit set to `none`.
 
-Do not add a `v` prefix to primary or workspace tag versions. Use one on a
-projection tag only when an ecosystem contract requires it. Do not infer
-registries, publication order, privacy, or deployment behavior from discovered
-manifests.
+Use `v{version}` or `{id}-v{version}` in a primary tag template to match an existing prefixed tag stream. A workspace tag can also use `v{version}`. These templates require `$schema: https://intentional.foo/schemas/0.6/config` when the file names an Intentional schema. A root Go module can use `v{version}` as its primary tag. Use a Go projection tag with that template when the primary uses a different name. Give each configured tag a distinct name. Do not infer registries, publication order, privacy, or deployment behavior from discovered manifests.
 
 ## Keep the Release Model current
 
@@ -189,9 +186,7 @@ Do not collapse duplicate candidates or invent cross-ecosystem identity.
 
 ### Example: a root Go module
 
-This excerpt shows where to insert the resolution. Preserve the actual
-candidate id, evidence, native identity, and generated suggestions; do not
-replace the full plan with this excerpt:
+This excerpt shows where to insert the resolution. Keep the actual candidate id, evidence, and native identity. Follow the tag-template edit below for an existing prefixed tag stream.
 
 ```yaml
 discovery-candidates:
@@ -218,9 +213,7 @@ application version field, so the release version comes from Git tags.
 
 ### Apply and verify initialization
 
-Edit only schema-supported resolution fields. Keep fingerprints, evidence,
-extraction diagnostics, inferred configuration, suggestions, and state intact.
-Rerun the same command, optionally previewing it first:
+Edit the schema-supported resolution fields. To adopt a prefixed tag stream, also edit the primary tag suggestion's `tag.template` and set the plan's top-level `$schema: https://intentional.foo/schemas/0.6/init-plan`. Keep generated fingerprints, evidence, diagnostics, inferred configuration, other suggestions, and state intact. Rerun the same command, optionally previewing it first.
 
 ```bash
 intentional init --dry-run
@@ -257,10 +250,7 @@ release-units:
         template: '{version}'
 ```
 
-Preserve the rest of the configuration; this is an excerpt. Edit the resulting
-configuration after init, not the generated candidate suggestion. Commit it
-once the template matches the existing stream. `{version}` matches `0.1.0`;
-`{id}@{version}` selects a different stream.
+Preserve the rest of the configuration. For bare versions, edit the resulting configuration after init. For existing tags such as `v1.2.1`, set the independent candidate's `tag.template` to `v{version}` and the plan's top-level `$schema` to `https://intentional.foo/schemas/0.6/init-plan` before running `init` again. Intentional writes the prefixed template and its configuration schema address. Commit the configuration once the template matches the existing stream.
 
 Lightweight tags and annotated tags with no tag record fields are
 accepted as pre-Intentional history. An existing matching `0.1.0` tag supplies
@@ -286,7 +276,8 @@ with supporting evidence, contradictory evidence, and uncertainty. Treat a
 removal recommendation as best effort, never proof. Authorize `remove` only
 when the mapped artifact owns the release identity and repository references
 have been migrated; takeover rechecks those references before deletion.
-Then use the explicit handoff:
+
+For an existing tag stream such as `v1.2.1`, edit the generated candidate's primary `tag.template` to `v{version}`. Set its resolution to `{kind: projection, release-unit: sample-library}`, replacing `sample-library` with the chosen key under `inferred-config.release-units`. Omit `target-candidate` because the unit already exists in the plan. Set the plan's top-level `$schema` to `https://intentional.foo/schemas/0.6/init-plan`. Rerun `init` and confirm the inferred configuration uses that template. Then use the explicit handoff.
 
 ```bash
 intentional init
@@ -309,6 +300,8 @@ Inspect the transaction's diff, commit the takeover, and only then run:
 ```bash
 intentional tag --baseline
 ```
+
+A matching historical tag already supplies the version. The baseline command leaves that tag in place.
 
 Do not delete Changesets state manually. Takeover is the rollback-capable
 authority transition and limits its own write set.

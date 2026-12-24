@@ -19,8 +19,11 @@ use std::path::{Component, Path, PathBuf};
 /// Location of the workspace configuration.
 pub const CONFIG_PATH: &str = ".intentional/config.yml";
 
-/// Configuration schema identifier for the current compatibility line, written by initialization.
+/// Default configuration schema identifier written by initialization.
 pub const CONFIG_SCHEMA: &str = "https://intentional.foo/schemas/0.2/config";
+
+pub(crate) const V_TAG_CONFIG_SCHEMA: &str = "https://intentional.foo/schemas/0.6/config";
+pub(crate) const V_PREFIXED_VERSION: &str = "v{version}";
 
 /// Configuration schema identifier written by Intentional 0.1.x and 0.2.0. Readers accept it.
 pub const LEGACY_CONFIG_SCHEMA: &str = "https://intentional.foo/schemas/config.yml";
@@ -445,6 +448,41 @@ impl Config {
         self.validate_as(Validation::Released)
     }
 
+    pub(crate) fn uses_v_prefixed_tags(&self) -> bool {
+        self.release_units.values().any(|unit| {
+            unit.tags.values().any(|tag| {
+                tag.role == TagRole::Primary && tag.template.contains(V_PREFIXED_VERSION)
+            })
+        }) || self
+            .workspace_tags
+            .values()
+            .any(|tag| tag.template.contains(V_PREFIXED_VERSION))
+    }
+
+    fn validate_tag_schema(
+        &self,
+        description: &str,
+        template: &str,
+        validation: Validation,
+    ) -> Result<()> {
+        if template.contains(V_PREFIXED_VERSION) {
+            if matches!(validation, Validation::Released) {
+                return Err(Error::Validation(format!(
+                    "{description} template must not prefix versions with v"
+                )));
+            }
+            if matches!(
+                self.schema.as_deref(),
+                Some(CONFIG_SCHEMA | LEGACY_CONFIG_SCHEMA)
+            ) {
+                return Err(Error::Validation(format!(
+                    "{description} uses a v-prefixed version. Set this line in {CONFIG_PATH}:\n$schema: {V_TAG_CONFIG_SCHEMA}"
+                )));
+            }
+        }
+        Ok(())
+    }
+
     fn validate_as(&self, validation: Validation) -> Result<()> {
         if self.contract != CURRENT_CONTRACT {
             return Err(Error::Validation(format!(
@@ -502,12 +540,11 @@ impl Config {
             validate_dependencies(id, release_unit, &self.release_units)?;
             for (tag_id, tag) in &release_unit.tags {
                 validate_id(tag_id, "tag")?;
-                validate_tag_template(
-                    &format!("release unit {id} tag {tag_id}"),
-                    &tag.template,
-                    true,
-                    tag.role == TagRole::Projection,
-                )?;
+                let description = format!("release unit {id} tag {tag_id}");
+                validate_tag_template(&description, &tag.template, true)?;
+                if tag.role == TagRole::Primary {
+                    self.validate_tag_schema(&description, &tag.template, validation)?;
+                }
                 let canonical = Self::release_unit_tag_id(id, tag_id);
                 canonical_tags.insert(canonical);
                 let rendered = tag.template.replace("{id}", id);
@@ -515,7 +552,7 @@ impl Config {
                     resolved_templates.insert(rendered, format!("release unit {id} tag {tag_id}"))
                 {
                     return Err(Error::Validation(format!(
-                        "release unit {id} tag {tag_id} template collides with {other}"
+                        "release unit {id} tag {tag_id} template collides with {other}. Choose distinct tag templates."
                     )));
                 }
             }
@@ -523,13 +560,15 @@ impl Config {
 
         for (id, tag) in &self.workspace_tags {
             validate_id(id, "workspace tag")?;
-            validate_tag_template(&format!("workspace tag {id}"), &tag.template, false, false)?;
+            let description = format!("workspace tag {id}");
+            validate_tag_template(&description, &tag.template, false)?;
+            self.validate_tag_schema(&description, &tag.template, validation)?;
             canonical_tags.insert(Self::workspace_tag_id(id));
             if let Some(other) =
                 resolved_templates.insert(tag.template.clone(), format!("workspace tag {id}"))
             {
                 return Err(Error::Validation(format!(
-                    "workspace tag {id} template collides with {other}"
+                    "workspace tag {id} template collides with {other}. Choose distinct tag templates."
                 )));
             }
         }
@@ -808,7 +847,6 @@ pub(crate) fn validate_tag_template(
     description: &str,
     template: &str,
     allow_id: bool,
-    allow_v_prefix: bool,
 ) -> Result<()> {
     if template.matches("{version}").count() != 1
         || template.matches("{id}").count() > usize::from(allow_id)
@@ -820,11 +858,6 @@ pub(crate) fn validate_tag_template(
             } else {
                 " and no {id}"
             }
-        )));
-    }
-    if !allow_v_prefix && template.contains("v{version}") {
-        return Err(Error::Validation(format!(
-            "{description} template must not prefix versions with v"
         )));
     }
     Ok(())
@@ -916,18 +949,33 @@ release-units:
     }
 
     #[test]
-    fn permits_required_v_prefix_only_on_projection_tags() {
+    fn validates_v_prefixes_against_the_named_config_schema() {
         let go_projection = VALID.replace(
             "primary: { role: primary, template: '{id}@{version}' }",
             "primary: { role: primary, template: '{id}@{version}' }\n      go: { role: projection, template: 'v{version}' }",
         );
         Config::from_yaml(&go_projection).expect("Go projection tag accepted");
 
-        let invalid_primary = VALID.replace("'{id}@{version}'", "'v{version}'");
-        assert!(Config::from_yaml(&invalid_primary)
-            .expect_err("v-prefixed primary tag rejected")
-            .to_string()
-            .contains("must not prefix versions with v"));
+        for (original, replacement) in [
+            ("'{id}@{version}'", "'{id}-v{version}'"),
+            ("'{version}'", "'release-v{version}'"),
+        ] {
+            let prefixed = VALID.replace(original, replacement);
+            for schema in [LEGACY_CONFIG_SCHEMA, CONFIG_SCHEMA] {
+                let config = prefixed.replace(LEGACY_CONFIG_SCHEMA, schema);
+                assert!(Config::from_yaml(&config)
+                    .expect_err("old schema rejects a v-prefixed template")
+                    .to_string()
+                    .contains(&format!("$schema: {V_TAG_CONFIG_SCHEMA}")));
+            }
+            for schema in [V_TAG_CONFIG_SCHEMA, "https://example.invalid/config"] {
+                Config::from_yaml(&prefixed.replace(LEGACY_CONFIG_SCHEMA, schema))
+                    .expect("config accepts a v-prefixed template");
+            }
+            let (_, schema_line_and_config) = prefixed.split_once("$schema: ").unwrap();
+            let (_, config) = schema_line_and_config.split_once('\n').unwrap();
+            Config::from_yaml(config).expect("config may omit the editor hint");
+        }
     }
 
     #[test]

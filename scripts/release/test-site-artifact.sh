@@ -40,6 +40,8 @@ unexpected="$(find "$out" -mindepth 1 -maxdepth 1 ! -name release-notes.md ! -na
 [[ -z "$unexpected" ]] || { echo "unexpected top-level artifact entries: $unexpected" >&2; exit 1; }
 
 [[ ! -e "$out/schemas/0.2/config" ]] || { echo "the site owns schemas/0.2/config; the artifact must not carry it" >&2; exit 1; }
+test -s "$out/schemas/0.6/config"
+test -s "$out/schemas/0.6/init-plan"
 count=0
 while IFS= read -r -d '' schema; do
   relative="${schema#"$out/schemas/"}"

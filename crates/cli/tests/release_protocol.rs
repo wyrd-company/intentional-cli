@@ -320,6 +320,89 @@ fn projection_tags_render_their_v_prefix_and_other_tags_stay_bare() {
 }
 
 #[test]
+fn prefixed_primary_and_workspace_tags_support_baselines_and_channels() {
+    let repo = TestRepo::new();
+    repo.write(
+        "package.json",
+        r#"{"name": "sample-library", "version": "1.2.1"}"#,
+    );
+    repo.write(
+        ".intentional/config.yml",
+        r#"$schema: https://intentional.foo/schemas/0.6/config
+contract: contract-2
+release-units:
+  sample-library:
+    path: .
+    projections:
+      - { adapter: npm, file: package.json, mode: committed }
+    tags:
+      primary: { role: primary, template: '{id}-v{version}' }
+workspace-tags:
+  release: { template: 'v{version}' }
+"#,
+    );
+    repo.commit("add fixture");
+    repo.cli()
+        .args(["tag", "--baseline", "--version", "workspace/release=0.1.0"])
+        .assert()
+        .success();
+    assert_eq!(repo.tags(), ["sample-library-v1.2.1", "v0.1.0"]);
+    for name in ["sample-library-v1.2.1", "v0.1.0"] {
+        assert_eq!(repo.record_field(name, "baseline"), "true");
+        repo.cli().args(["verify", name]).assert().success();
+    }
+    repo.cli().arg("check").assert().success();
+
+    repo.write(
+        ".intentional/intents/sample-otter-0001.md",
+        "---\nsample-library: patch\n---\n\nFix a sample bug.\n",
+    );
+    repo.commit("declare a patch");
+    let candidates = ["sample-library-v1.2.2-rc.1", "v0.1.1-rc.1"];
+    let plan = repo.apply_release(&["--channel", "rc"]);
+    assert_eq!(plan["channel"], "rc");
+    assert_eq!(plan["tags"][0]["name"], candidates[0]);
+    assert_eq!(plan["tags"][1]["name"], candidates[1]);
+    repo.cli()
+        .args(["tag", "--channel", "rc"])
+        .assert()
+        .success();
+    for name in candidates {
+        assert_eq!(git(&repo.root, &["cat-file", "-t", name]), "tag");
+        repo.cli().args(["verify", name]).assert().success();
+    }
+}
+
+#[test]
+fn primary_tag_cannot_duplicate_a_root_go_projection_tag() {
+    let repo = TestRepo::new();
+    repo.write("go.mod", "module example.com/sample\n\ngo 1.24\n");
+    repo.write(
+        ".intentional/config.yml",
+        r#"$schema: https://intentional.foo/schemas/0.6/config
+contract: contract-2
+release-units:
+  sample:
+    path: .
+    projections:
+      - { adapter: go, file: go.mod, mode: none }
+    tags:
+      primary: { role: primary, template: 'v{version}' }
+      go: { role: projection, template: 'v{version}' }
+"#,
+    );
+    repo.commit("add Go fixture");
+    repo.cli()
+        .arg("check")
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains(
+            "template collides with release unit sample tag go. Choose distinct tag templates.",
+        ));
+    assert!(repo.tags().is_empty());
+}
+
+#[test]
 fn tags_recovered_after_later_commits_record_the_emitted_plan_digest() {
     for args in [&[][..], &["--channel", "rc"][..]] {
         let repo = release_repo("");

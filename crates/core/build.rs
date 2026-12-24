@@ -15,8 +15,9 @@ use std::env;
 use std::fs;
 use std::path::PathBuf;
 
-const SCHEMAS: [&str; 4] = [
+const SCHEMAS: [&str; 5] = [
     "release-workspace.schema.yml",
+    "release-workspace-0.6.schema.yml",
     "release-plan.schema.yml",
     "release-model.schema.yml",
     "tag-record.schema.yml",

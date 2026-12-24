@@ -2225,6 +2225,149 @@ fn parity_next(plan: &InitPlan, id: &str) -> (String, String, bool) {
 }
 
 #[test]
+fn changesets_takeover_keeps_the_selected_prefixed_tag_stream() {
+    let repository = Repository::new();
+    repository.write("package.json", r#"{"name":"app","version":"1.2.1"}"#);
+    repository.write(
+        ".changeset/config.json",
+        r#"{"fixed":[],"linked":[],"ignore":[],"updateInternalDependencies":"patch"}"#,
+    );
+    repository.write(
+        ".changeset/patch-app.md",
+        "---\napp: patch\n---\n\nFix the app.\n",
+    );
+    git(&repository.root, &["add", "-A"]);
+    git(&repository.root, &["commit", "-qm", "Changesets workspace"]);
+    git(&repository.root, &["tag", "v1.2.1"]);
+    let previous_tag = git(&repository.root, &["rev-parse", "refs/tags/v1.2.1"]);
+
+    repository.cli().arg("init").assert().code(2);
+    let plan_path = ".intentional/init-plan.yml";
+    let mut plan: serde_yaml::Value =
+        serde_yaml::from_str(&fs::read_to_string(repository.root.join(plan_path)).unwrap())
+            .unwrap();
+    plan["$schema"] = "https://intentional.foo/schemas/0.6/init-plan".into();
+    plan["discovery-candidates"][0]["tag"]["template"] = "v{version}".into();
+    plan["discovery-candidates"][0]["resolution"] =
+        serde_yaml::from_str("{kind: projection, release-unit: app}").unwrap();
+    repository.write(plan_path, &serde_yaml::to_string(&plan).unwrap());
+
+    let ready = repository.cli().args(["init", "--json"]).assert().success();
+    let ready: InitPlan = serde_json::from_slice(&ready.get_output().stdout).unwrap();
+    assert_eq!(ready.state, InitState::Ready);
+    assert_eq!(
+        ready.inferred_config.primary_tag("app").unwrap().1.template,
+        "v{version}"
+    );
+    assert_eq!(
+        ready.inferred_config.schema.as_deref(),
+        Some("https://intentional.foo/schemas/0.6/config")
+    );
+    assert_eq!(ready.post_commit_action, "intentional tag --baseline");
+    repository
+        .cli()
+        .args(["init", "--take-over"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("intentional tag --baseline"));
+    let config = intentional_core::Config::load(&repository.root).unwrap();
+    assert_eq!(config, ready.inferred_config);
+    git(&repository.root, &["add", "-A"]);
+    git(&repository.root, &["commit", "-qm", "Take over Changesets"]);
+    repository
+        .cli()
+        .args(["tag", "--baseline"])
+        .assert()
+        .success();
+    assert_eq!(git(&repository.root, &["tag", "--list"]), "v1.2.1");
+    assert_eq!(
+        git(&repository.root, &["rev-parse", "refs/tags/v1.2.1"]),
+        previous_tag
+    );
+    repository.cli().arg("check").assert().success();
+    repository
+        .cli()
+        .arg("plan")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains(r#""new_version":"1.2.2""#));
+    repository.cli().arg("apply").assert().success();
+    git(&repository.root, &["add", "-A"]);
+    git(&repository.root, &["commit", "-qm", "Release the patch"]);
+    repository.cli().arg("tag").assert().success();
+    repository
+        .cli()
+        .args(["verify", "v1.2.2"])
+        .assert()
+        .success();
+    assert_eq!(git(&repository.root, &["tag", "--list"]), "v1.2.1\nv1.2.2");
+}
+
+#[test]
+fn changesets_projected_candidates_must_agree_on_the_primary_template() {
+    let repository = Repository::new();
+    repository.write("package.json", r#"{"name":"app","version":"1.2.1"}"#);
+    repository.write(
+        "addon/package.json",
+        r#"{"name":"addon","version":"1.2.1"}"#,
+    );
+    repository.write(
+        ".changeset/config.json",
+        r#"{"fixed":[],"linked":[],"ignore":[],"updateInternalDependencies":"patch"}"#,
+    );
+    git(&repository.root, &["add", "-A"]);
+    git(&repository.root, &["commit", "-qm", "Changesets workspace"]);
+    repository.cli().arg("init").assert().code(2);
+
+    let path = ".intentional/init-plan.yml";
+    let mut plan: InitPlan =
+        serde_yaml::from_str(&fs::read_to_string(repository.root.join(path)).unwrap()).unwrap();
+    plan.schema = "https://intentional.foo/schemas/0.6/init-plan".to_owned();
+    for candidate in &mut plan.discovery_candidates {
+        candidate.resolution = Some(CandidateResolution::Projection {
+            release_unit: "app".to_owned(),
+            target_candidate: None,
+        });
+        if candidate.native_identity.as_deref() == Some("addon") {
+            candidate.tag.as_mut().unwrap().template = "v{version}".to_owned();
+        }
+    }
+    repository.write(path, &plan.to_yaml().unwrap());
+    let result = repository
+        .cli()
+        .args(["init", "--take-over", "--dry-run", "--json"])
+        .assert()
+        .success();
+    let ready: InitPlan = serde_json::from_slice(&result.get_output().stdout).unwrap();
+    assert_eq!(ready.state, InitState::Ready);
+    let (_, primary) = ready.inferred_config.primary_tag("app").unwrap();
+    assert_eq!(primary.template, "v{version}");
+
+    let app = plan
+        .discovery_candidates
+        .iter_mut()
+        .find(|candidate| candidate.native_identity.as_deref() == Some("app"))
+        .unwrap();
+    app.tag.as_mut().unwrap().template = "{id}-v{version}".to_owned();
+    let conflicting_plan = plan.to_yaml().unwrap();
+    repository.write(path, &conflicting_plan);
+    repository
+        .cli()
+        .args(["init", "--take-over"])
+        .assert()
+        .code(1)
+        .stderr(predicate::str::contains(
+            "Changesets candidates select different primary tag templates for release unit app",
+        ));
+    assert_eq!(
+        fs::read_to_string(repository.root.join(path)).unwrap(),
+        conflicting_plan
+    );
+    assert!(!repository.root.join(".intentional/config.yml").exists());
+    assert!(repository.root.join(".changeset/config.json").is_file());
+}
+
+#[test]
 fn changesets_default_translation_keeps_the_changesets_versions() {
     let repository = Repository::new();
     write_translation_fixture(&repository);
