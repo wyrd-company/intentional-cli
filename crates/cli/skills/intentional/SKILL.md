@@ -35,10 +35,7 @@ GitHub Release, for each release. Intentional creates none under either value,
 and its commands behave the same for both. Do not create a release record for a
 unit set to `none`.
 
-Do not add a `v` prefix to primary or workspace tag versions. Use one on a
-projection tag only when an ecosystem contract requires it. Do not infer
-registries, publication order, privacy, or deployment behavior from discovered
-manifests.
+Use `v{version}` or `{id}-v{version}` in a primary tag template to match an existing prefixed tag stream. A workspace tag can also use `v{version}`. For these templates, use `$schema: https://intentional.foo/schemas/0.6/config` as the editor hint. Use a projection tag when an ecosystem needs a distinct tag, such as `v{version}` for Go. Give each configured tag a distinct name. Do not infer registries, publication order, privacy, or deployment behavior from discovered manifests.
 
 ## Keep the Release Model current
 
@@ -257,10 +254,7 @@ release-units:
         template: '{version}'
 ```
 
-Preserve the rest of the configuration; this is an excerpt. Edit the resulting
-configuration after init, not the generated candidate suggestion. Commit it
-once the template matches the existing stream. `{version}` matches `0.1.0`;
-`{id}@{version}` selects a different stream.
+Preserve the rest of the configuration. For bare versions, edit the resulting configuration after init. For existing tags such as `v1.2.1`, set the independent candidate's `tag.template` to `v{version}` and the plan's top-level `$schema` to `https://intentional.foo/schemas/0.6/init-plan` before running `init` again. Intentional writes the prefixed template and its configuration schema address. Commit the configuration once the template matches the existing stream.
 
 Lightweight tags and annotated tags with no tag record fields are
 accepted as pre-Intentional history. An existing matching `0.1.0` tag supplies

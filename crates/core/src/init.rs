@@ -12,6 +12,7 @@ use crate::config::{
     validate_detector_id, validate_exact_discovery_path, validate_sha256, validate_tag_template,
     Config, ExcludedPathReceipt, ManagedPathReceipt, Projection, ProjectionFile, ReleaseUnitConfig,
     TagConfig, CONFIG_PATH, CONFIG_SCHEMA, CURRENT_CONTRACT, LEGACY_CONFIG_SCHEMA,
+    V_PREFIXED_VERSION, V_TAG_CONFIG_SCHEMA,
 };
 use crate::error::{Error, Result};
 use crate::identity::{native_identity, xml_element};
@@ -42,6 +43,8 @@ pub const INIT_PLAN_PATH: &str = ".intentional/init-plan.yml";
 
 /// Published initialization-plan schema identifier.
 pub const INIT_PLAN_SCHEMA: &str = "https://intentional.foo/schemas/0.2/init-plan";
+
+const V_TAG_INIT_PLAN_SCHEMA: &str = "https://intentional.foo/schemas/0.6/init-plan";
 
 const CHANGESETS_CONFIG: &str = ".changeset/config.json";
 const TRANSACTION_PATH: &str = ".intentional/.takeover-transaction";
@@ -210,6 +213,12 @@ impl DiscoveryCandidate {
         Ok(format!("candidate:{}", lower_hex(&identity.finalize())))
     }
 
+    fn v_prefixed_primary_tag(&self) -> Option<&CandidateTagSuggestion> {
+        self.tag
+            .as_ref()
+            .filter(|tag| tag.role == TagRole::Primary && tag.template.contains(V_PREFIXED_VERSION))
+    }
+
     fn validate(&self) -> Result<()> {
         let expected = Self::stable_id(&self.detector, &self.path)?;
         if self.id != expected {
@@ -304,7 +313,6 @@ impl DiscoveryCandidate {
                 &format!("discovery candidate {} tag", self.id),
                 &tag.template,
                 true,
-                tag.role == TagRole::Projection,
             )?;
         }
         let mut diagnostic_ids = BTreeSet::new();
@@ -579,9 +587,30 @@ pub struct InitPlan {
     pub next_actions: Vec<String>,
 }
 
+fn init_plan_schema(config: &Config, candidates: &[DiscoveryCandidate]) -> &'static str {
+    if config.schema.as_deref() == Some(V_TAG_CONFIG_SCHEMA)
+        || config.uses_v_prefixed_tags()
+        || candidates
+            .iter()
+            .any(|candidate| candidate.v_prefixed_primary_tag().is_some())
+    {
+        V_TAG_INIT_PLAN_SCHEMA
+    } else {
+        INIT_PLAN_SCHEMA
+    }
+}
+
 impl InitPlan {
     /// Validate candidate evidence and its projection resolution graph.
     pub fn validate(&self) -> Result<()> {
+        if init_plan_schema(&self.inferred_config, &self.discovery_candidates)
+            == V_TAG_INIT_PLAN_SCHEMA
+            && self.schema != V_TAG_INIT_PLAN_SCHEMA
+        {
+            return Err(Error::Validation(format!(
+                "This initialization plan uses a v-prefixed tag or its config schema. Set this line in {INIT_PLAN_PATH}:\n$schema: {V_TAG_INIT_PLAN_SCHEMA}"
+            )));
+        }
         if self.inferred_config.release_units.is_empty() {
             if self.state != InitState::NeedsInput || self.discovery_candidates.is_empty() {
                 return Err(Error::Validation(
@@ -983,8 +1012,9 @@ fn with_release_process_handoff(root: &Path, mut result: InitResult) -> Result<I
     let next_actions = result.next_actions(root);
     // Ordinary success uses the same schema-backed result as imported initialization.
     if result.plan.is_none() {
+        let inferred_config = Config::from_yaml(&result.contents)?;
         result.plan = Some(InitPlan {
-            schema: INIT_PLAN_SCHEMA.to_owned(),
+            schema: init_plan_schema(&inferred_config, &[]).to_owned(),
             state: InitState::Ready,
             bump_translation: None,
             source_kind: if root.join(CONFIG_PATH).is_file() {
@@ -993,7 +1023,7 @@ fn with_release_process_handoff(root: &Path, mut result: InitResult) -> Result<I
                 "workspace".to_owned()
             },
             source_fingerprint: fingerprint(root, &BTreeSet::from([PathBuf::from(CONFIG_PATH)]))?,
-            inferred_config: Config::from_yaml(&result.contents)?,
+            inferred_config,
             discovery_candidates: Vec::new(),
             diagnostics: Vec::new(),
             converted_intents: Vec::new(),
@@ -1217,7 +1247,7 @@ fn ordinary_plan(root: &Path, bump_translation: Option<BumpTranslation>) -> Resu
         InitState::NeedsInput
     };
     let plan = InitPlan {
-        schema: INIT_PLAN_SCHEMA.to_owned(),
+        schema: init_plan_schema(&configured, &candidates).to_owned(),
         state,
         source_kind,
         source_fingerprint,
@@ -1489,11 +1519,23 @@ fn reconcile_candidate_resolutions(
         .collect::<BTreeMap<_, _>>();
     for candidate in candidates {
         if let Some(previous) = old.get(candidate.id.as_str()) {
-            if previous.evidence == candidate.evidence
-                && previous.native_identity == candidate.native_identity
-                && previous.projection == candidate.projection
-                && previous.tag == candidate.tag
+            if previous.evidence != candidate.evidence
+                || previous.native_identity != candidate.native_identity
+                || previous.projection != candidate.projection
             {
+                continue;
+            }
+            // An edited primary tag can select an existing v-prefixed stream.
+            if let Some(edited_tag) = previous.v_prefixed_primary_tag() {
+                if candidate
+                    .tag
+                    .as_ref()
+                    .is_some_and(|tag| tag.id == edited_tag.id && tag.role == edited_tag.role)
+                {
+                    candidate.tag = Some(edited_tag.clone());
+                }
+            }
+            if previous.tag == candidate.tag {
                 candidate.resolution = previous.resolution.clone();
             }
         }
@@ -1543,7 +1585,7 @@ fn apply_candidate_resolutions(
     candidates: &[DiscoveryCandidate],
 ) -> Result<Config> {
     let validation_plan = InitPlan {
-        schema: INIT_PLAN_SCHEMA.to_owned(),
+        schema: init_plan_schema(&config, candidates).to_owned(),
         state: InitState::NeedsInput,
         source_kind: "workspace".to_owned(),
         source_fingerprint: format!("sha256:{}", "0".repeat(64)),
@@ -1713,6 +1755,9 @@ fn apply_candidate_resolutions(
             unit.depends_on.sort();
             unit.depends_on.dedup();
         }
+    }
+    if config.uses_v_prefixed_tags() {
+        config.schema = Some(V_TAG_CONFIG_SCHEMA.to_owned());
     }
     config.validate()?;
     Ok(config)
@@ -2427,7 +2472,7 @@ fn changesets_plan(
     let source_fingerprint = fingerprint(root, &evidence_paths)?;
     let planned_operations = takeover_operations(root, &converted_intents, &proxy_removals)?;
     let mut plan = InitPlan {
-        schema: INIT_PLAN_SCHEMA.to_owned(),
+        schema: init_plan_schema(&discovery.config, &discovery.candidates).to_owned(),
         state,
         source_kind: "changesets".to_owned(),
         source_fingerprint,
@@ -5553,7 +5598,7 @@ release-units:
 
     #[test]
     fn candidate_tag_templates_use_the_shared_contract() {
-        for template in ["v{version}", "{version}-{version}", "{id}-{id}@{version}"] {
+        for template in ["{version}-{version}", "{id}-{id}@{version}"] {
             let mut invalid = candidate("examples/template.json", None);
             invalid.tag.as_mut().expect("tag suggestion").template = template.to_owned();
             assert!(candidate_plan(vec![invalid])

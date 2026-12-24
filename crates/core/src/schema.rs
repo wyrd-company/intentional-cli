@@ -18,6 +18,10 @@ use std::sync::LazyLock;
 
 const RELEASE_WORKSPACE_SCHEMA: &str =
     include_str!(concat!(env!("OUT_DIR"), "/release-workspace.schema.yml"));
+const V_TAG_WORKSPACE_SCHEMA: &str = include_str!(concat!(
+    env!("OUT_DIR"),
+    "/release-workspace-0.6.schema.yml"
+));
 const RELEASE_PLAN_SCHEMA: &str =
     include_str!(concat!(env!("OUT_DIR"), "/release-plan.schema.yml"));
 const TAG_RECORD_SCHEMA: &str = include_str!(concat!(env!("OUT_DIR"), "/tag-record.schema.yml"));
@@ -73,13 +77,14 @@ fn published(text: &str) -> std::result::Result<(String, Value), String> {
 
 fn compile_validators() -> std::result::Result<Validators, String> {
     let workspace = published(RELEASE_WORKSPACE_SCHEMA)?;
+    let v_tag_workspace = published(V_TAG_WORKSPACE_SCHEMA)?;
     let plan = published(RELEASE_PLAN_SCHEMA)?;
     let tag = published(TAG_RECORD_SCHEMA)?;
     let model = published(RELEASE_MODEL_SCHEMA)?;
     let model_id = model.0.clone();
     let (plan_id, tag_id) = (plan.0.clone(), tag.0.clone());
     let mut registry = Registry::new();
-    for (id, schema) in [workspace, plan, tag, model] {
+    for (id, schema) in [workspace, v_tag_workspace, plan, tag, model] {
         registry = registry
             .add(id, schema)
             .map_err(|error| format!("schema does not register: {error}"))?;
@@ -149,6 +154,10 @@ mod tests {
                 include_str!("../../../docs/specifications/release-workspace.schema.yml"),
             ),
             (
+                V_TAG_WORKSPACE_SCHEMA,
+                include_str!("../../../docs/specifications/release-workspace-0.6.schema.yml"),
+            ),
+            (
                 RELEASE_PLAN_SCHEMA,
                 include_str!("../../../docs/specifications/release-plan.schema.yml"),
             ),
@@ -169,6 +178,7 @@ mod tests {
         let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
         for name in [
             "release-workspace.schema.yml",
+            "release-workspace-0.6.schema.yml",
             "release-plan.schema.yml",
             "release-model.schema.yml",
             "tag-record.schema.yml",
