@@ -35,7 +35,7 @@ test("launcher resolves the matching platform package via Node module resolution
     fs.writeFileSync(expectedBinary, "#!/bin/sh\n");
 
     const resolved = launcher.executablePath("linux", "x64", { directory: launcherBin });
-    assert.equal(resolved, expectedBinary);
+    assert.equal(resolved, fs.realpathSync(expectedBinary));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

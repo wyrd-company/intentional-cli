@@ -45,6 +45,57 @@ function makePeHeader(machine) {
   return buf;
 }
 
+function createStagedReleaseFixtures(work, filesDir) {
+  const fixtures = [
+    {
+      artifact: "intentional-linux-x86_64",
+      format: "tar.gz",
+      bytes: makeElfHeader(0x3e),
+    },
+    {
+      artifact: "intentional-linux-arm64",
+      format: "tar.gz",
+      bytes: makeElfHeader(0xb7),
+    },
+    {
+      artifact: "intentional-macos-arm64",
+      format: "tar.gz",
+      bytes: makeMachOHeader(0x0100000c),
+    },
+    {
+      artifact: "intentional-windows-x86_64",
+      format: "zip",
+      bytes: makePeHeader(0x8664),
+    },
+  ];
+
+  const checksumLines = [];
+  for (const fixture of fixtures) {
+    const binPath = path.join(
+      work,
+      fixture.format === "zip" ? `${fixture.artifact}.exe` : fixture.artifact,
+    );
+    fs.writeFileSync(binPath, fixture.bytes, { mode: 0o755 });
+    const archiveName = `${fixture.artifact}.${fixture.format}`;
+    const archivePath = path.join(filesDir, archiveName);
+    execFileSync("python3", [
+      path.join(REPO_ROOT, "scripts/release/package-archive.py"),
+      "--artifact",
+      fixture.artifact,
+      "--binary",
+      binPath,
+      "--format",
+      fixture.format,
+      "--output",
+      archivePath,
+    ]);
+    checksumLines.push(`${sha256(archivePath)}  ${archiveName}`);
+  }
+  const checksumsPath = path.join(filesDir, "SHA256SUMS");
+  fs.writeFileSync(checksumsPath, `${checksumLines.join("\n")}\n`);
+  return checksumsPath;
+}
+
 test("build-npm packs platform packages and launcher from staged release archives", { skip: process.platform === "win32" }, async () => {
   const { buildNpmPackages, PLATFORM_TARGETS } = await import(
     pathToFileURL(path.join(REPO_ROOT, "scripts/release/build-npm.mjs")).href
@@ -55,53 +106,7 @@ test("build-npm packs platform packages and launcher from staged release archive
     const filesDir = path.join(work, "files");
     const outputDir = path.join(work, "out");
     fs.mkdirSync(filesDir, { recursive: true });
-
-    const fixtures = [
-      {
-        artifact: "intentional-linux-x86_64",
-        format: "tar.gz",
-        bytes: makeElfHeader(0x3e),
-      },
-      {
-        artifact: "intentional-linux-arm64",
-        format: "tar.gz",
-        bytes: makeElfHeader(0xb7),
-      },
-      {
-        artifact: "intentional-macos-arm64",
-        format: "tar.gz",
-        bytes: makeMachOHeader(0x0100000c),
-      },
-      {
-        artifact: "intentional-windows-x86_64",
-        format: "zip",
-        bytes: makePeHeader(0x8664),
-      },
-    ];
-
-    const checksumLines = [];
-    for (const fixture of fixtures) {
-      const binPath = path.join(
-        work,
-        fixture.format === "zip" ? `${fixture.artifact}.exe` : fixture.artifact,
-      );
-      fs.writeFileSync(binPath, fixture.bytes, { mode: 0o755 });
-      const archiveName = `${fixture.artifact}.${fixture.format}`;
-      const archivePath = path.join(filesDir, archiveName);
-      execFileSync("python3", [
-        path.join(REPO_ROOT, "scripts/release/package-archive.py"),
-        "--artifact",
-        fixture.artifact,
-        "--binary",
-        binPath,
-        "--format",
-        fixture.format,
-        "--output",
-        archivePath,
-      ]);
-      checksumLines.push(`${sha256(archivePath)}  ${archiveName}`);
-    }
-    fs.writeFileSync(path.join(filesDir, "SHA256SUMS"), `${checksumLines.join("\n")}\n`);
+    createStagedReleaseFixtures(work, filesDir);
 
     const version = "0.6.7";
     const tarballs = buildNpmPackages({
@@ -129,6 +134,11 @@ test("build-npm packs platform packages and launcher from staged release archive
       assert.equal(manifest.version, version);
       assert.deepEqual(manifest.os, target.os);
       assert.deepEqual(manifest.cpu, target.cpu);
+      if (target.os.includes("linux")) {
+        assert.deepEqual(manifest.libc, ["glibc"]);
+      } else {
+        assert.equal(manifest.libc, undefined);
+      }
       assert.equal(manifest.scripts?.postinstall, undefined);
 
       const extractedBinary = path.join(extractDir, "package", ...target.binary.split("/"));
@@ -157,6 +167,41 @@ test("build-npm packs platform packages and launcher from staged release archive
     assert.deepEqual(
       launcherManifest.optionalDependencies,
       Object.fromEntries(PLATFORM_TARGETS.map((target) => [target.packageName, version])),
+    );
+  } finally {
+    fs.rmSync(work, { recursive: true, force: true });
+  }
+});
+
+test("build-npm rejects an archive whose SHA-256 checksum does not match SHA256SUMS", { skip: process.platform === "win32" }, async () => {
+  const { buildNpmPackages } = await import(
+    pathToFileURL(path.join(REPO_ROOT, "scripts/release/build-npm.mjs")).href
+  );
+
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), "intentional-build-npm-bad-sum-"));
+  try {
+    const filesDir = path.join(work, "files");
+    const outputDir = path.join(work, "out");
+    fs.mkdirSync(filesDir, { recursive: true });
+    const checksumsPath = createStagedReleaseFixtures(work, filesDir);
+
+    const original = fs.readFileSync(checksumsPath, "utf8");
+    const tampered = original.replace(
+      /^([a-f0-9]{64})  intentional-linux-x86_64\.tar\.gz$/m,
+      (_, digest) => `${digest.startsWith("0") ? "1" : "0"}${digest.slice(1)}  intentional-linux-x86_64.tar.gz`,
+    );
+    assert.notEqual(tampered, original);
+    fs.writeFileSync(checksumsPath, tampered);
+
+    assert.throws(
+      () =>
+        buildNpmPackages({
+          version: "0.6.7",
+          filesDirectory: filesDir,
+          outputDirectory: outputDir,
+          repoRoot: REPO_ROOT,
+        }),
+      /SHA-256 mismatch for intentional-linux-x86_64\.tar\.gz/,
     );
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
