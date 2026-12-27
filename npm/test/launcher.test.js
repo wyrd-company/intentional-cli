@@ -13,6 +13,7 @@ const path = require("node:path");
 const test = require("node:test");
 
 const launcher = require("../bin/intentional.js");
+const launcherPackage = require("../package.json");
 
 function fakeProcess() {
   const processObject = new EventEmitter();
@@ -29,13 +30,73 @@ test("launcher resolves the matching platform package via Node module resolution
     fs.mkdirSync(path.join(platformDir, "bin"), { recursive: true });
     fs.writeFileSync(
       path.join(platformDir, "package.json"),
-      JSON.stringify({ name: "@wyrd-company/intentional-linux-x64", version: "0.6.7" }),
+      JSON.stringify({
+        name: "@wyrd-company/intentional-linux-x64",
+        version: launcherPackage.optionalDependencies["@wyrd-company/intentional-linux-x64"],
+      }),
     );
     const expectedBinary = path.join(platformDir, "bin", "intentional");
     fs.writeFileSync(expectedBinary, "#!/bin/sh\n");
 
     const resolved = launcher.executablePath("linux", "x64", { directory: launcherBin });
     assert.equal(resolved, fs.realpathSync(expectedBinary));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("launcher rejects an older hoisted platform package in a parent node_modules directory", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intentional-launcher-ancestor-"));
+  try {
+    const parentPlatformDir = path.join(
+      root,
+      "node_modules",
+      "@wyrd-company",
+      "intentional-linux-x64",
+    );
+    fs.mkdirSync(path.join(parentPlatformDir, "bin"), { recursive: true });
+    fs.writeFileSync(
+      path.join(parentPlatformDir, "package.json"),
+      JSON.stringify({ name: "@wyrd-company/intentional-linux-x64", version: "0.6.7" }),
+    );
+    fs.writeFileSync(path.join(parentPlatformDir, "bin", "intentional"), "#!/bin/sh\n");
+
+    const nestedLauncherDir = path.join(
+      root,
+      "nested",
+      "node_modules",
+      "@wyrd-company",
+      "intentional",
+    );
+    const nestedLauncherBin = path.join(nestedLauncherDir, "bin");
+    fs.mkdirSync(nestedLauncherBin, { recursive: true });
+    const nestedManifestPath = path.join(nestedLauncherDir, "package.json");
+    fs.writeFileSync(
+      nestedManifestPath,
+      JSON.stringify({
+        name: "@wyrd-company/intentional",
+        version: "0.6.8",
+        optionalDependencies: {
+          "@wyrd-company/intentional-linux-x64": "0.6.8",
+        },
+      }),
+    );
+
+    const processObject = fakeProcess();
+    const errors = [];
+    const child = launcher.run([], {
+      architecture: "x64",
+      directory: nestedLauncherBin,
+      error: (message) => errors.push(message),
+      launcherManifestPath: nestedManifestPath,
+      platform: "linux",
+      processObject,
+    });
+    assert.equal(child, null);
+    assert.equal(processObject.exitCode, 1);
+    assert.match(errors[0], /@wyrd-company\/intentional-linux-x64@0\.6\.7/);
+    assert.match(errors[0], /does not match expected @wyrd-company\/intentional-linux-x64@0\.6\.8/);
+    assert.match(errors[0], /reinstall @wyrd-company\/intentional/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

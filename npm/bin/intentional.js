@@ -43,6 +43,24 @@ function selectPlatformPackage(platform = process.platform, architecture = proce
   return target;
 }
 
+function readManifest(manifestPath) {
+  let raw;
+  try {
+    raw = fs.readFileSync(manifestPath, "utf8");
+  } catch {
+    throw new Error(
+      `unable to read package manifest at ${manifestPath}; reinstall @wyrd-company/intentional with optional dependencies enabled or install intentional-cli with Cargo`,
+    );
+  }
+  try {
+    return JSON.parse(raw);
+  } catch {
+    throw new Error(
+      `invalid package manifest at ${manifestPath}; reinstall @wyrd-company/intentional with optional dependencies enabled or install intentional-cli with Cargo`,
+    );
+  }
+}
+
 function executablePath(
   platform = process.platform,
   architecture = process.arch,
@@ -51,6 +69,15 @@ function executablePath(
   const target = selectPlatformPackage(platform, architecture);
   const directory = options.directory || __dirname;
   const resolve = options.resolve || require.resolve;
+  const launcherManifestPath =
+    options.launcherManifestPath || path.resolve(__dirname, "..", "package.json");
+  const launcherManifest = readManifest(launcherManifestPath);
+  const expectedVersion = launcherManifest.optionalDependencies?.[target.packageName];
+  if (typeof expectedVersion !== "string" || expectedVersion.length === 0) {
+    throw new Error(
+      `launcher manifest at ${launcherManifestPath} is missing optionalDependencies pin for ${target.packageName}; reinstall @wyrd-company/intentional or install intentional-cli with Cargo`,
+    );
+  }
 
   let manifestPath;
   try {
@@ -59,7 +86,17 @@ function executablePath(
     });
   } catch {
     throw new Error(
-      `platform package ${target.packageName} is not installed; reinstall @wyrd-company/intentional with optional dependencies enabled or install intentional-cli with Cargo`,
+      `platform package ${target.packageName}@${expectedVersion} is not installed; reinstall @wyrd-company/intentional with optional dependencies enabled or install intentional-cli with Cargo`,
+    );
+  }
+
+  const resolvedManifest = readManifest(manifestPath);
+  if (
+    resolvedManifest.name !== target.packageName ||
+    resolvedManifest.version !== expectedVersion
+  ) {
+    throw new Error(
+      `resolved platform package ${resolvedManifest.name || "<unknown>"}@${resolvedManifest.version || "<unknown>"} at ${manifestPath} does not match expected ${target.packageName}@${expectedVersion}; reinstall @wyrd-company/intentional with optional dependencies enabled or install intentional-cli with Cargo`,
     );
   }
 
@@ -77,6 +114,7 @@ function run(argv = process.argv.slice(2), options = {}) {
     try {
       binary = executablePath(options.platform, options.architecture, {
         directory: options.directory,
+        launcherManifestPath: options.launcherManifestPath,
         resolve: options.resolve,
       });
     } catch (error) {
