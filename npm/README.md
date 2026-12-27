@@ -18,7 +18,7 @@ Run it without a global installation:
 npx --yes @wyrd-company/intentional --version
 ```
 
-The package has no `postinstall` script, so it installs cleanly with `npm`, `npx`, and `pnpm` without running lifecycle scripts or downloading binaries at install time.
+The package has no `postinstall` script, so it installs cleanly with `npm`, `npx`, and `pnpm` without running lifecycle scripts or making a separate GitHub download at install time.
 
 Supported platforms are Linux x64 and arm64 (glibc), macOS arm64, and Windows x64. Install the `intentional-cli` crate with Cargo or build from source on other platforms.
 

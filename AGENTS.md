@@ -34,7 +34,7 @@ Terms only the CLI uses are defined by its specifications:
 │   ├── core/                     # intentional-core: the release domain, ecosystem adapters and the embedded schemas
 │   └── cli/                      # intentional-cli: the `intentional` binary; skills/intentional/SKILL.md is the guide `intentional skill` prints
 ├── action.yml                    # The GitHub Action
-├── npm/                          # The @wyrd-company/intentional launcher that downloads the release binary
+├── npm/                          # The @wyrd-company/intentional launcher that resolves its platform-specific optional dependency
 ├── docs/
 │   ├── domain-models/            # The CLI's domain model
 │   ├── specifications/           # Public formats and the command line; the *.schema.yml files are built into the binary
