@@ -1,6 +1,6 @@
 {
   "name": "@wyrd-company/intentional",
-  "version": "0.6.7",
+  "version": "0.6.8",
   "description": "Public npm launcher for the Intentional release and versioning CLI.",
   "keywords": [
     "release",
@@ -29,10 +29,10 @@
     "bin/intentional.js"
   ],
   "optionalDependencies": {
-    "@wyrd-company/intentional-linux-x64": "0.6.7",
-    "@wyrd-company/intentional-linux-arm64": "0.6.7",
-    "@wyrd-company/intentional-darwin-arm64": "0.6.7",
-    "@wyrd-company/intentional-win32-x64": "0.6.7"
+    "@wyrd-company/intentional-linux-x64": "0.6.8",
+    "@wyrd-company/intentional-linux-arm64": "0.6.8",
+    "@wyrd-company/intentional-darwin-arm64": "0.6.8",
+    "@wyrd-company/intentional-win32-x64": "0.6.8"
   },
   "engines": {
     "node": ">=18"
