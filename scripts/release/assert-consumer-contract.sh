@@ -9,8 +9,8 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 for asset in intentional-linux-x86_64.tar.gz intentional-linux-arm64.tar.gz; do
-  if ! grep -Fq "$asset" "$root/npm/install.js"; then
-    echo "npm/install.js is missing asset $asset" >&2
+  if ! grep -Fq "$asset" "$root/scripts/release/build-npm.mjs"; then
+    echo "scripts/release/build-npm.mjs is missing asset $asset" >&2
     exit 1
   fi
   if ! grep -Fq "$asset" "$root/action.yml"; then

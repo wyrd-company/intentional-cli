@@ -21,11 +21,13 @@
     "npm": {
       "kind": "npm",
       "release_unit": "intentional",
-      "follows": [
-        "github-release"
-      ],
+      "follows": [],
       "consumer_path": {
         "packages": [
+          "@wyrd-company/intentional-linux-x64",
+          "@wyrd-company/intentional-linux-arm64",
+          "@wyrd-company/intentional-darwin-arm64",
+          "@wyrd-company/intentional-win32-x64",
           "@wyrd-company/intentional"
         ],
         "registry": "https://registry.npmjs.org"

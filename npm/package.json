@@ -21,15 +21,19 @@
     "intentional": "bin/intentional.js"
   },
   "scripts": {
-    "postinstall": "node install.js",
     "test": "node --test"
   },
   "files": [
     "LICENSE",
     "README.md",
-    "bin/intentional.js",
-    "install.js"
+    "bin/intentional.js"
   ],
+  "optionalDependencies": {
+    "@wyrd-company/intentional-linux-x64": "0.6.7",
+    "@wyrd-company/intentional-linux-arm64": "0.6.7",
+    "@wyrd-company/intentional-darwin-arm64": "0.6.7",
+    "@wyrd-company/intentional-win32-x64": "0.6.7"
+  },
   "engines": {
     "node": ">=18"
   },

@@ -67,7 +67,8 @@ echo 'PASS formula uses the release tag in all archive URLs and names the versio
 run_publish() {
   (
     cd "$tap"
-    GITHUB_REPOSITORY=wyrd-company/intentional-cli RELEASE="$version" RUNNER_TEMP="$temporary" \
+    GITHUB_REPOSITORY=wyrd-company/intentional-cli GITHUB_WORKSPACE="$root" \
+      RELEASE="$version" VERSION="$version" RUNNER_TEMP="$temporary" \
       FORMULA="$1" bash -euo pipefail -c "$publish"
   )
 }

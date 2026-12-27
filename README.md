@@ -45,7 +45,7 @@ Or run the scoped package without a global installation:
 npx --yes @wyrd-company/intentional --version
 ```
 
-The npm package downloads the matching binary from an immutable, attested [GitHub Release](https://github.com/wyrd-company/intentional-cli/releases) and verifies its checksum before installation. It supports Linux x64 and arm64, macOS arm64, and Windows x64. GitHub Releases also publish those archives and `SHA256SUMS` for direct installation. Other platforms can build from source with `cargo install --path crates/cli --locked`.
+The release build verifies the archives from the matching immutable, attested [GitHub Release](https://github.com/wyrd-company/intentional-cli/releases) against `SHA256SUMS` and packs them into platform-specific npm packages. Your package manager installs the matching binary via an optional dependency with no `postinstall` script and no separate GitHub download. It supports Linux x64 and arm64 (glibc), macOS arm64, and Windows x64. GitHub Releases also publish those archives and `SHA256SUMS` for direct installation. Other platforms can build from source with `cargo install --path crates/cli --locked`.
 
 In a GitHub Actions workflow, check out the repository with its tags, then run the Action. It installs `intentional` on Linux x64 and arm64 runners and runs one of its commands, `check` by default, in a repository `intentional init` has set up:
 

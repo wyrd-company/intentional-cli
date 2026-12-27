@@ -17,6 +17,22 @@ release-units:
       - adapter: npm
         file: npm/package.json
         mode: committed
+      - adapter: json
+        file: npm/package.json
+        pointer: /optionalDependencies/@wyrd-company~1intentional-linux-x64
+        mode: committed
+      - adapter: json
+        file: npm/package.json
+        pointer: /optionalDependencies/@wyrd-company~1intentional-linux-arm64
+        mode: committed
+      - adapter: json
+        file: npm/package.json
+        pointer: /optionalDependencies/@wyrd-company~1intentional-darwin-arm64
+        mode: committed
+      - adapter: json
+        file: npm/package.json
+        pointer: /optionalDependencies/@wyrd-company~1intentional-win32-x64
+        mode: committed
       # wyrd.foo announces each release with this version.
       - adapter: yaml
         file: /docs/user/docs.yml

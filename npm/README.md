@@ -5,7 +5,7 @@ relationships:
 
 # @wyrd-company/intentional
 
-This package installs the native `intentional` executable from the matching [`wyrd-company/intentional-cli`](https://github.com/wyrd-company/intentional-cli/releases) GitHub Release.
+This package installs the native `intentional` executable through platform-specific optional dependencies built from the matching [`wyrd-company/intentional-cli`](https://github.com/wyrd-company/intentional-cli/releases) release.
 
 ```console
 npm install --global @wyrd-company/intentional
@@ -18,16 +18,8 @@ Run it without a global installation:
 npx --yes @wyrd-company/intentional --version
 ```
 
-The installer downloads `SHA256SUMS` and the matching archive from the
-immutable, attested GitHub Release for this package version. It requires an
-exact checksum entry before extracting only the expected native executable.
-Redirect overflow, HTTP errors, missing checksums, checksum mismatches, unsafe
-archive paths, and unsupported platforms stop installation.
+The package has no `postinstall` script, so it installs cleanly with `npm`, `npx`, and `pnpm` without running lifecycle scripts or making a separate GitHub download at install time.
 
-Supported platforms are Linux x64 and arm64, macOS arm64, and Windows x64.
-Install the `intentional-cli` crate with Cargo or build from source on other
-platforms. The installer opens direct HTTPS connections; environments that
-require an explicit outbound proxy can use Cargo or download a release archive
-through their managed transfer path.
+Supported platforms are Linux x64 and arm64 (glibc), macOS arm64, and Windows x64. Install the `intentional-cli` crate with Cargo or build from source on other platforms.
 
 Licensed under Apache-2.0.
