@@ -49,6 +49,16 @@ def main() -> None:
         fail("npm publishConfig must bind public npmjs publication")
     if npm["bin"] != {"intentional": "bin/intentional.js"}:
         fail("npm executable mapping is not exact")
+    if "postinstall" in npm.get("scripts", {}):
+        fail("npm launcher must not define a postinstall script")
+    expected_optional = {
+        "@wyrd-company/intentional-linux-x64": expected,
+        "@wyrd-company/intentional-linux-arm64": expected,
+        "@wyrd-company/intentional-darwin-arm64": expected,
+        "@wyrd-company/intentional-win32-x64": expected,
+    }
+    if npm.get("optionalDependencies") != expected_optional:
+        fail("npm optionalDependencies must pin every platform package to the release version")
 
     print(f"release versions agree at {expected}")
 

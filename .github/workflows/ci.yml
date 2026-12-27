@@ -116,7 +116,7 @@ jobs:
         with:
           node-version: 26
           registry-url: https://registry.npmjs.org
-      - name: Test launcher, installer, and package allowlist
+      - name: Test launcher and package contract
         run: npm test --prefix npm
 
   release-automation:

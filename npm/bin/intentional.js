@@ -13,20 +13,82 @@ const { spawn } = require("node:child_process");
 
 const FORWARDED_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"];
 
-function executablePath(platform = process.platform, directory = __dirname) {
-  const name = platform === "win32" ? "intentional-native.exe" : "intentional-native";
-  return path.join(directory, name);
+const PLATFORM_PACKAGES = Object.freeze({
+  "linux/x64": {
+    packageName: "@wyrd-company/intentional-linux-x64",
+    binary: "bin/intentional",
+  },
+  "linux/arm64": {
+    packageName: "@wyrd-company/intentional-linux-arm64",
+    binary: "bin/intentional",
+  },
+  "darwin/arm64": {
+    packageName: "@wyrd-company/intentional-darwin-arm64",
+    binary: "bin/intentional",
+  },
+  "win32/x64": {
+    packageName: "@wyrd-company/intentional-win32-x64",
+    binary: "bin/intentional.exe",
+  },
+});
+
+function selectPlatformPackage(platform = process.platform, architecture = process.arch) {
+  const key = `${platform}/${architecture}`;
+  const target = PLATFORM_PACKAGES[key];
+  if (!target) {
+    throw new Error(
+      `unsupported platform ${key}; install intentional-cli with Cargo or build Intentional from source`,
+    );
+  }
+  return target;
+}
+
+function executablePath(
+  platform = process.platform,
+  architecture = process.arch,
+  options = {},
+) {
+  const target = selectPlatformPackage(platform, architecture);
+  const directory = options.directory || __dirname;
+  const resolve = options.resolve || require.resolve;
+
+  let manifestPath;
+  try {
+    manifestPath = resolve(`${target.packageName}/package.json`, {
+      paths: [directory],
+    });
+  } catch {
+    throw new Error(
+      `platform package ${target.packageName} is not installed; reinstall @wyrd-company/intentional with optional dependencies enabled or install intentional-cli with Cargo`,
+    );
+  }
+
+  return path.join(path.dirname(manifestPath), ...target.binary.split("/"));
 }
 
 function run(argv = process.argv.slice(2), options = {}) {
   const processObject = options.processObject || process;
-  const binary = options.binary || executablePath(options.platform, options.directory);
+  const errorLog = options.error || console.error;
   const exists = options.exists || fs.existsSync;
   const spawnProcess = options.spawn || spawn;
 
+  let binary = options.binary;
+  if (!binary) {
+    try {
+      binary = executablePath(options.platform, options.architecture, {
+        directory: options.directory,
+        resolve: options.resolve,
+      });
+    } catch (error) {
+      errorLog(`intentional: ${error.message}`);
+      processObject.exitCode = 1;
+      return null;
+    }
+  }
+
   if (!exists(binary)) {
-    (options.error || console.error)(
-      "intentional: native executable is missing; reinstall @wyrd-company/intentional or install intentional-cli with Cargo",
+    errorLog(
+      `intentional: native executable is missing at ${binary}; reinstall @wyrd-company/intentional or install intentional-cli with Cargo`,
     );
     processObject.exitCode = 1;
     return null;
@@ -50,7 +112,7 @@ function run(argv = process.argv.slice(2), options = {}) {
 
   child.once("error", (error) => {
     cleanup();
-    (options.error || console.error)(`intentional: ${error.message}`);
+    errorLog(`intentional: ${error.message}`);
     processObject.exitCode = 1;
   });
   child.once("exit", (code, signal) => {
@@ -69,4 +131,10 @@ if (require.main === module) {
   run();
 }
 
-module.exports = { FORWARDED_SIGNALS, executablePath, run };
+module.exports = {
+  FORWARDED_SIGNALS,
+  PLATFORM_PACKAGES,
+  executablePath,
+  run,
+  selectPlatformPackage,
+};
