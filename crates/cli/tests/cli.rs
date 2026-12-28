@@ -1016,6 +1016,34 @@ fn stamp_uses_first_parent_height_and_preserves_intents() {
 }
 
 #[test]
+fn stamp_uses_original_commit_history_when_a_replacement_ref_exists() {
+    let repo = TestRepo::new();
+    repo.write("package.json", &npm_manifest("1.0.0"));
+    repo.write(".intentional/config.yml", &config("injected"));
+    repo.commit("add fixture");
+    repo.tag("sample@1.0.0");
+    repo.write("first.txt", "first\n");
+    repo.commit("first change");
+    repo.write(
+        ".intentional/intents/clear-river-1234.md",
+        &intent("minor", "Add a user-visible capability."),
+    );
+    repo.commit("add intent");
+    git(&repo.root, &["config", "core.useReplaceRefs", "true"]);
+    git(&repo.root, &["replace", "HEAD", "HEAD~2"]);
+
+    repo.cli()
+        .env_remove("GIT_NO_REPLACE_OBJECTS")
+        .args(["stamp", "--prerelease", "alpha"])
+        .assert()
+        .success();
+    assert_eq!(
+        fs::read_to_string(repo.root.join("package.json")).unwrap(),
+        npm_manifest("1.1.0-alpha.2")
+    );
+}
+
+#[test]
 fn channel_iteration_comes_only_from_tags_and_final_consolidates() {
     let repo = TestRepo::new();
     repo.write("package.json", &npm_manifest("1.0.0"));

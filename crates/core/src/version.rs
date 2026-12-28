@@ -381,16 +381,23 @@ pub(crate) fn component_bump(current: &Version, bump: Bump) -> Version {
     next
 }
 
-/// Read release-unit versions and heights from Git using tagver traversal semantics.
+/// Read release-unit versions and heights from Git's first-parent history.
 pub struct VersionRepository {
-    repository: tagver::Repository,
+    repository: gix::Repository,
 }
 
 impl VersionRepository {
     /// Discover a Git repository from `path`.
     pub fn discover(path: &Path) -> Result<Self> {
-        let repository =
-            tagver::Repository::discover(path).map_err(|error| Error::Git(error.to_string()))?;
+        let repository = gix::discover(path).map_err(|error| {
+            Error::Git(format!(
+                "Git repository not found at path: {}: {error}",
+                path.display()
+            ))
+        })?;
+        if let Err(error) = repository.is_shallow() {
+            tracing::warn!("Could not read the shallow state of the repository: {error}");
+        }
         Ok(Self { repository })
     }
 
@@ -477,7 +484,7 @@ impl VersionRepository {
             ))
         })?;
 
-        let repository = self.repository.inner();
+        let repository = &self.repository;
         let references = repository
             .references()
             .map_err(|error| Error::Git(format!("failed to read references: {error}")))?;
@@ -514,7 +521,7 @@ impl VersionRepository {
         matches: &HashMap<gix::ObjectId, Vec<Version>>,
         include_prerelease: bool,
     ) -> Result<(Option<Version>, u64)> {
-        let repository = self.repository.inner();
+        let repository = &self.repository;
         let mut head = repository
             .head()
             .map_err(|error| Error::Git(format!("failed to read HEAD: {error}")))?;
