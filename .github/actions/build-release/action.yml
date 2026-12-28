@@ -67,7 +67,7 @@ runs:
           "$GITHUB_REF_NAME" CHANGELOG.md "$RUNNER_TEMP/intentional-release-notes.md"
     - name: Install cross
       if: steps.archive.outputs.cross == 'true'
-      uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87  # v2.91.8
+      uses: taiki-e/install-action@22bcfa50df7492e061fabef284e558f934ac863e  # v2.91.9
       with:
         tool: cross@0.2.5
     - name: Set up Rust toolchain
